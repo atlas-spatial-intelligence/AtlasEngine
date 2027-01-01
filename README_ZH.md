@@ -1,6 +1,8 @@
 # AtlasEngine (v0.1)
 
-**通用 LiDAR-Visual 三维重建引擎** · [engine.atlas3d.cn](https://engine.atlas3d.cn) *（即将上线，目前仅支持中国用户）*
+**通用 LiDAR-Visual 三维重建引擎**
+
+在线体验：[engine.atlas3d.cn](https://engine.atlas3d.cn) *（即将上线，目前仅支持中国用户）*
 
 [English](README.md) | 中文
 

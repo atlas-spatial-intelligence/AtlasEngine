@@ -1,6 +1,8 @@
 # AtlasEngine (v0.1)
 
-**General-Purpose LiDAR-Visual 3D Reconstruction Engine** · [engine.atlas3d.cn](https://engine.atlas3d.cn) *(coming soon — currently for users in China only)*
+**General-Purpose LiDAR-Visual 3D Reconstruction Engine**
+
+Try it on website: [engine.atlas3d.cn](https://engine.atlas3d.cn) *(coming soon — currently for users in China only)*
 
 English | [中文](README_ZH.md)
 

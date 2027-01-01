@@ -1,0 +1,442 @@
+diff --git a/package-lock.json b/package-lock.json
+index 7bc5c1e..99744d7 100644
+--- a/package-lock.json
++++ b/package-lock.json
+@@ -1093,9 +1093,6 @@
+                 "arm"
+             ],
+             "dev": true,
+-            "libc": [
+-                "glibc"
+-            ],
+             "license": "MIT",
+             "optional": true,
+             "os": [
+@@ -1110,9 +1107,6 @@
+                 "arm"
+             ],
+             "dev": true,
+-            "libc": [
+-                "musl"
+-            ],
+             "license": "MIT",
+             "optional": true,
+             "os": [
+@@ -1127,9 +1121,6 @@
+                 "arm64"
+             ],
+             "dev": true,
+-            "libc": [
+-                "glibc"
+-            ],
+             "license": "MIT",
+             "optional": true,
+             "os": [
+@@ -1144,9 +1135,6 @@
+                 "arm64"
+             ],
+             "dev": true,
+-            "libc": [
+-                "musl"
+-            ],
+             "license": "MIT",
+             "optional": true,
+             "os": [
+@@ -1161,9 +1149,6 @@
+                 "loong64"
+             ],
+             "dev": true,
+-            "libc": [
+-                "glibc"
+-            ],
+             "license": "MIT",
+             "optional": true,
+             "os": [
+@@ -1178,9 +1163,6 @@
+                 "loong64"
+             ],
+             "dev": true,
+-            "libc": [
+-                "musl"
+-            ],
+             "license": "MIT",
+             "optional": true,
+             "os": [
+@@ -1195,9 +1177,6 @@
+                 "ppc64"
+             ],
+             "dev": true,
+-            "libc": [
+-                "glibc"
+-            ],
+             "license": "MIT",
+             "optional": true,
+             "os": [
+@@ -1212,9 +1191,6 @@
+                 "ppc64"
+             ],
+             "dev": true,
+-            "libc": [
+-                "musl"
+-            ],
+             "license": "MIT",
+             "optional": true,
+             "os": [
+@@ -1229,9 +1205,6 @@
+                 "riscv64"
+             ],
+             "dev": true,
+-            "libc": [
+-                "glibc"
+-            ],
+             "license": "MIT",
+             "optional": true,
+             "os": [
+@@ -1246,9 +1219,6 @@
+                 "riscv64"
+             ],
+             "dev": true,
+-            "libc": [
+-                "musl"
+-            ],
+             "license": "MIT",
+             "optional": true,
+             "os": [
+@@ -1263,9 +1233,6 @@
+                 "s390x"
+             ],
+             "dev": true,
+-            "libc": [
+-                "glibc"
+-            ],
+             "license": "MIT",
+             "optional": true,
+             "os": [
+@@ -1280,9 +1247,6 @@
+                 "x64"
+             ],
+             "dev": true,
+-            "libc": [
+-                "glibc"
+-            ],
+             "license": "MIT",
+             "optional": true,
+             "os": [
+@@ -1297,9 +1261,6 @@
+                 "x64"
+             ],
+             "dev": true,
+-            "libc": [
+-                "musl"
+-            ],
+             "license": "MIT",
+             "optional": true,
+             "os": [
+diff --git a/src/file-handler.ts b/src/file-handler.ts
+index 54e1fbf..07edb0a 100644
+--- a/src/file-handler.ts
++++ b/src/file-handler.ts
+@@ -148,7 +148,7 @@ const isLcc = (filenames: string[]) => {
+ type ImportFile = {
+     filename: string;
+     url?: string;
+-    contents?: File;
++    contents?: Blob;
+     handle?: FileSystemFileHandle;
+ };
+ 
+@@ -280,7 +280,15 @@ const initFileHandler = (scene: Scene, events: Events, dropTarget: HTMLElement)
+             }
+ 
+             const mainFile = files[mainIndex];
+-            const baseUrl = mainFile.url ? new URL('.', new URL(mainFile.url, window.location.href)).href : undefined;
++            const resolvedUrl = mainFile.url ? new URL(mainFile.url, window.location.href) : undefined;
++            const isBlobUrl = resolvedUrl?.protocol === 'blob:';
++            // A blob URL is an opaque URL and cannot be used as the base of a
++            // relative URL (`new URL('.', blobUrl)` throws). Scanner loads a
++            // single PLY through a blob URL so it can report download progress;
++            // that file does not need a fallback URL file system.
++            const baseUrl = resolvedUrl && resolvedUrl.protocol !== 'blob:' ?
++                new URL('.', resolvedUrl).href :
++                undefined;
+ 
+             // Create file system with all local files, falling back to URL loading
+             const fileSystem = new MappedReadFileSystem(baseUrl);
+@@ -288,13 +296,27 @@ const initFileHandler = (scene: Scene, events: Events, dropTarget: HTMLElement)
+                 if (f.contents) fileSystem.addFile(f.filename, f.contents);
+             });
+ 
++            // Blob URLs do not carry a filename extension. The asset loader
++            // selects its parser from the filename, so register the blob under
++            // the real filename supplied by Scanner (for example scene.ply).
++            if (isBlobUrl && mainFile.url) {
++                const response = await fetch(mainFile.url);
++                if (!response.ok) {
++                    throw new Error(`Failed to read blob (${response.statusText})`);
++                }
++                fileSystem.addFile(mainFile.filename, await response.blob());
++            }
++
+             // For URL-only single file, use full URL as filename
+-            const filename = (files.length === 1 && !mainFile.contents && mainFile.url) ?
++            const filename = (files.length === 1 && !mainFile.contents && mainFile.url && !isBlobUrl) ?
+                 mainFile.url :
+                 mainFile.filename;
+ 
+             const model = await scene.assetLoader.load(filename, fileSystem, animationFrame);
+             await scene.add(model);
++            if (isBlobUrl) {
++                scene.camera.focus();
++            }
+             return model;
+         } catch (error) {
+             const displayName = files[0]?.filename ?? 'unknown';
+@@ -360,8 +382,13 @@ const initFileHandler = (scene: Scene, events: Events, dropTarget: HTMLElement)
+         return result;
+     };
+ 
+-    events.function('import', (files: ImportFile[], animationFrame = false) => {
+-        return importFiles(files, animationFrame);
++    events.function('import', async (files: ImportFile[], animationFrame = false) => {
++        try {
++            return await importFiles(files, animationFrame);
++        } catch (error) {
++            events.fire('scanner.sceneLoadError', error);
++            throw error;
++        }
+     });
+ 
+     // create a file selector element as fallback when showOpenFilePicker isn't available
+diff --git a/src/iframe-api.ts b/src/iframe-api.ts
+index d6f6cb5..7421872 100644
+--- a/src/iframe-api.ts
++++ b/src/iframe-api.ts
+@@ -1,6 +1,14 @@
++import { MemoryFileSystem } from '@playcanvas/splat-transform';
++
+ import { Events } from './events';
++import { serializePly } from './splat-serialize';
++import type { Splat } from './splat';
+ 
+ const IS_SCENE_DIRTY = 'supersplat:is-scene-dirty';
++const SCANNER_EXPORT_PLY = 'scanner:export-ply';
++const SCANNER_EXPORT_PLY_RESULT = 'scanner:export-ply-result';
++const SCANNER_SCENE_READY = 'scanner:scene-ready';
++const SCANNER_SCENE_LOAD_ERROR = 'scanner:scene-load-error';
+ 
+ interface IsSceneDirtyQuery {
+     type: typeof IS_SCENE_DIRTY;
+@@ -11,16 +19,47 @@ interface IsSceneDirtyResponse {
+     result: boolean;
+ }
+ 
++interface ScannerExportPlyQuery {
++    type: typeof SCANNER_EXPORT_PLY;
++    requestId?: string;
++}
++
++interface ScannerExportPlyResult {
++    type: typeof SCANNER_EXPORT_PLY_RESULT;
++    requestId?: string;
++    ok: boolean;
++    error?: string;
++    /** transferred ArrayBuffer */
++    buffer?: ArrayBuffer;
++    byteLength?: number;
++}
++
+ const isSceneDirtyQuery = (data: any): data is IsSceneDirtyQuery => {
+-    return (
+-        data &&
+-        typeof data === 'object' &&
+-        data.type === IS_SCENE_DIRTY
+-    );
++    return data && typeof data === 'object' && data.type === IS_SCENE_DIRTY;
++};
++
++const isScannerExportPly = (data: any): data is ScannerExportPlyQuery => {
++    return data && typeof data === 'object' && data.type === SCANNER_EXPORT_PLY;
+ };
+ 
+ const registerIframeApi = (events: Events) => {
+-    window.addEventListener('message', (event: MessageEvent) => {
++    events.on('scene.elementAdded', (element: Splat) => {
++        if (typeof element?.numSplats === 'number' && element.numSplats > 0) {
++            window.parent?.postMessage({
++                type: SCANNER_SCENE_READY,
++                numSplats: element.numSplats
++            }, '*');
++        }
++    });
++
++    events.on('scanner.sceneLoadError', (error: unknown) => {
++        window.parent?.postMessage({
++            type: SCANNER_SCENE_LOAD_ERROR,
++            error: error instanceof Error ? error.message : String(error)
++        }, '*');
++    });
++
++    window.addEventListener('message', async (event: MessageEvent) => {
+         const source = event.source as Window | null;
+         if (!source) {
+             return;
+@@ -32,6 +71,60 @@ const registerIframeApi = (events: Events) => {
+                 result: events.invoke('scene.dirty') as boolean
+             };
+             source.postMessage(response, event.origin);
++            return;
++        }
++
++        if (isScannerExportPly(event.data)) {
++            const requestId = event.data.requestId;
++            const reply = (payload: Omit<ScannerExportPlyResult, 'type' | 'requestId'>) => {
++                const response: ScannerExportPlyResult = {
++                    type: SCANNER_EXPORT_PLY_RESULT,
++                    requestId,
++                    ...payload
++                };
++                source.postMessage(response, event.origin, payload.buffer ? [payload.buffer] : undefined);
++            };
++
++            try {
++                const splats = (events.invoke('scene.splats') as Splat[]) ?? [];
++                if (!splats.length) {
++                    reply({ ok: false, error: '场景中没有可导出的 splat' });
++                    return;
++                }
++
++                events.fire('startSpinner');
++                const memFs = new MemoryFileSystem();
++                await serializePly(splats, {
++                    maxSHBands: 3,
++                    // 导出当前可见结果（删除/裁剪后剩余部分）
++                    selected: false
++                }, memFs, 'output.ply');
++
++                const data = memFs.results.get('output.ply');
++                if (!data) {
++                    reply({ ok: false, error: '导出 PLY 失败：无数据' });
++                    return;
++                }
++
++                // copy to transferable ArrayBuffer
++                const src = data.buffer instanceof ArrayBuffer
++                    ? new Uint8Array(data.buffer, data.byteOffset, data.byteLength)
++                    : data;
++                const copy = new Uint8Array(src.byteLength);
++                copy.set(src);
++                reply({
++                    ok: true,
++                    buffer: copy.buffer,
++                    byteLength: copy.byteLength
++                });
++            } catch (error) {
++                reply({
++                    ok: false,
++                    error: error instanceof Error ? error.message : String(error)
++                });
++            } finally {
++                events.fire('stopSpinner');
++            }
+         }
+     });
+ };
+diff --git a/scripts/render-test-cameras.mjs b/scripts/render-test-cameras.mjs
+new file mode 100644
+index 0000000..884b18c
+--- /dev/null
++++ b/scripts/render-test-cameras.mjs
+@@ -0,0 +1,93 @@
++#!/usr/bin/env node
++
++import { readFile as readNodeFile, writeFile as writeNodeFile, mkdir } from 'node:fs/promises';
++import { basename, resolve } from 'node:path';
++import { globals, create } from 'webgpu';
++import { WebgpuGraphicsDevice } from 'playcanvas';
++import {
++    MemoryFileSystem,
++    MemoryReadFileSystem,
++    getInputFormat,
++    readFile,
++    writeImage
++} from '@playcanvas/splat-transform';
++
++const [modelArg, camerasArg, outputArg] = process.argv.slice(2);
++if (!modelArg || !camerasArg || !outputArg) {
++    throw new Error('Usage: render-test-cameras.mjs <model.ply> <cameras.json> <output-dir>');
++}
++
++Object.assign(globalThis, globals);
++globalThis.window = { navigator: { userAgent: 'node.js' } };
++globalThis.document = {
++    createElement: (type) => {
++        if (type !== 'canvas') return undefined;
++        return {
++            getContext: () => null,
++            getBoundingClientRect: () => ({ left: 0, top: 0, width: 300, height: 150, right: 300, bottom: 150 }),
++            width: 300,
++            height: 150
++        };
++    }
++};
++
++let graphicsDevice;
++const createDevice = async () => {
++    if (graphicsDevice) return graphicsDevice;
++    window.navigator.gpu = create([]);
++    const canvas = document.createElement('canvas');
++    canvas.width = 1024;
++    canvas.height = 512;
++    graphicsDevice = new WebgpuGraphicsDevice(canvas, {
++        antialias: false,
++        depth: false,
++        stencil: false
++    });
++    await graphicsDevice.createDevice();
++    return graphicsDevice;
++};
++
++const modelPath = resolve(modelArg);
++const cameraPath = resolve(camerasArg);
++const outputDir = resolve(outputArg);
++const cameras = JSON.parse(await readNodeFile(cameraPath, 'utf8'));
++await mkdir(outputDir, { recursive: true });
++
++const inputFs = new MemoryReadFileSystem();
++const inputName = basename(modelPath);
++inputFs.set(inputName, new Uint8Array(await readNodeFile(modelPath)));
++const tables = await readFile({
++    filename: inputName,
++    inputFormat: getInputFormat(inputName),
++    options: {},
++    params: [],
++    fileSystem: inputFs
++});
++if (tables.length !== 1) {
++    throw new Error(`Expected one splat table, got ${tables.length}`);
++}
++
++for (let index = 0; index < cameras.length; index++) {
++    const camera = cameras[index];
++    const filename = `${camera.name}.webp`;
++    const outputFs = new MemoryFileSystem();
++    await writeImage({
++        filename,
++        dataTable: tables[0],
++        cameraPosition: camera.position,
++        lookAt: camera.target,
++        up: camera.up,
++        fov: camera.fov,
++        width: camera.width,
++        height: camera.height,
++        near: camera.near ?? 0.2,
++        background: camera.background ?? { r: 1, g: 1, b: 1, a: 1 },
++        createDevice
++    }, outputFs);
++    const encoded = outputFs.results.get(filename);
++    if (!encoded) throw new Error(`Renderer did not produce ${filename}`);
++    await writeNodeFile(resolve(outputDir, filename), encoded);
++    process.stdout.write(`\r${index + 1}/${cameras.length}`);
++}
++process.stdout.write('\n');
++graphicsDevice?.destroy();

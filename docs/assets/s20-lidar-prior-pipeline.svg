@@ -1,0 +1,192 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg width="1920" height="1920" viewBox="0 0 960 960" role="img" xmlns="http://www.w3.org/2000/svg" aria-labelledby="title desc">
+  <title id="title">S20 默认重建全流程：FAST-LIVO2 → HBA → 密集点云 → LiDAR 先验相机 BA → V4/V5 上游缓存 → 3DGS / 实测 Mesh</title>
+  <desc id="desc">从 S20 原始 ROS1 bag 或扫描 ZIP 出发，经 FAST-LIVO2、可选外部纯 CPU HBA（SCANNER_HBA_BINARY）、坐标归一化、密集点云配准去噪、LiDAR 先验相机 BA 与 BA 路标点导出、V4/V5 几何与平面缓存构建，进入默认 V5（v5_instant_11ep_c7）或极致 V4（v4_hybrid_mcmc_sad5mm）3DGS 训练，发布至 model/versions/ 与流式 LOD，并按需触发基于 export/sparse/0/points3D.ply 的实测 Poisson Mesh。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M2 1L8 5L2 9" fill="none" stroke="#98A2B3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M2 1L8 5L2 9" fill="none" stroke="#5DCAA5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+  </defs>
+  <style>
+    text { font-family: "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif; fill: #EEF0F3; }
+    .th { font-size: 14px; font-weight: 600; }
+    .ts { font-size: 12px; fill: #B8C0CC; }
+    .chip-t { font-size: 12.5px; font-weight: 500; }
+    .chip-s { font-size: 11px; fill: #B8C0CC; }
+    .box { fill: #151922; stroke: #333C4D; stroke-width: 1; }
+    .arr { fill: none; stroke: #98A2B3; stroke-width: 1.4; }
+    .arr-teal { fill: none; stroke: #5DCAA5; stroke-width: 1.4; }
+    .c-teal rect { fill: #0C3B35; stroke: #38B28E; stroke-width: 1; }
+    .c-teal text { fill: #C3F3E4; }
+    .c-teal .ts, .c-teal .chip-s { fill: #84DEC2; }
+    .c-purple rect { fill: #242159; stroke: #8D86E8; stroke-width: 1; }
+    .c-purple text { fill: #E1DFFD; }
+    .c-purple .ts, .c-purple .chip-s { fill: #B8B2F7; }
+    .c-amber rect { fill: #3A2912; stroke: #E5A94C; stroke-width: 1; }
+    .c-amber text { fill: #FDE7C3; }
+    .c-amber .ts, .c-amber .chip-s { fill: #F2C98A; }
+    .c-blue rect { fill: #142B47; stroke: #5BA4F5; stroke-width: 1; }
+    .c-blue text { fill: #D9EBFF; }
+    .c-blue .ts, .c-blue .chip-s { fill: #9EC8FB; }
+    .badge { fill: #125849; stroke: #5DCAA5; stroke-width: 0.9; }
+    .badge-t { font-size: 10.5px; font-weight: 600; fill: #C3F3E4; }
+  </style>
+
+  <!-- Canvas background -->
+  <rect width="960" height="960" rx="14" fill="#0F131A" />
+
+  <!-- Stage 1: FAST-LIVO2 -->
+  <g class="node">
+    <rect class="box" x="40" y="18" width="880" height="48" rx="8" />
+    <text class="th" x="480" y="34" text-anchor="middle" dominant-baseline="central">1. 输入预检与 FAST-LIVO2（S20 仅接收原始 ROS1 .bag / 扫描 .zip）</text>
+    <text class="ts" x="480" y="52" text-anchor="middle" dominant-baseline="central">米制 LIO 轨迹、IMU 去畸变单帧扫描、S20 双鱼眼按 Header 时间展开 10 路针孔视图</text>
+  </g>
+  <line x1="480" y1="66" x2="480" y2="83" class="arr" marker-end="url(#arrow)" />
+
+  <!-- Stage 2: LiDAR HBA -->
+  <g class="node c-teal">
+    <rect x="40" y="85" width="880" height="48" rx="8" />
+    <text class="th" x="480" y="101" text-anchor="middle" dominant-baseline="central">2. HBA（纯 CPU 仅 LiDAR，lidar_hba）与坐标归一化</text>
+    <text class="ts" x="480" y="119" text-anchor="middle" dominant-baseline="central">优化扫描位姿并重建相机初值（HBA 轨迹 × 标定 rig）→ 统一变换为米制、+Y 向上、主地面 y = 0</text>
+  </g>
+  <line x1="480" y1="133" x2="480" y2="150" class="arr" marker-end="url(#arrow)" />
+
+  <!-- Stage 3: Dense Cloud -->
+  <rect x="40" y="152" width="880" height="86" rx="10" fill="#121820" stroke="#2D7E68" stroke-width="1" stroke-dasharray="4 3" />
+  <text class="th" x="58" y="170" dominant-baseline="central">3. build_dense_cloud.py · 密集点云与扫描配准</text>
+  <g class="node c-teal">
+    <rect x="58" y="184" width="195" height="42" rx="6" />
+    <text class="chip-t" x="155.5" y="205" text-anchor="middle" dominant-baseline="central">逐帧扫描配准</text>
+  </g>
+  <line x1="256" y1="205" x2="271" y2="205" class="arr-teal" marker-end="url(#arrow-teal)" />
+  <g class="node c-teal">
+    <rect x="274" y="184" width="195" height="42" rx="6" />
+    <text class="chip-t" x="371.5" y="205" text-anchor="middle" dominant-baseline="central">单帧尾巴过滤</text>
+  </g>
+  <line x1="472" y1="205" x2="487" y2="205" class="arr-teal" marker-end="url(#arrow-teal)" />
+  <g class="node c-teal">
+    <rect x="490" y="184" width="195" height="42" rx="6" />
+    <text class="chip-t" x="587.5" y="205" text-anchor="middle" dominant-baseline="central">原始回波去噪</text>
+  </g>
+  <line x1="688" y1="205" x2="703" y2="205" class="arr-teal" marker-end="url(#arrow-teal)" />
+  <g class="node c-teal">
+    <rect x="706" y="184" width="196" height="42" rx="6" />
+    <text class="chip-t" x="804" y="198" text-anchor="middle" dominant-baseline="central">5 mm 网格</text>
+    <text class="chip-s" x="804" y="214" text-anchor="middle" dominant-baseline="central">full_points.ply</text>
+  </g>
+
+  <line x1="480" y1="238" x2="480" y2="263" class="arr" marker-end="url(#arrow)" />
+  <text class="ts" x="494" y="251" dominant-baseline="central">固定 2 cm 平面参考 + 配准后扫描位姿（.scans.txt）</text>
+
+  <!-- Stage 4: LiDAR-Prior Camera BA -->
+  <rect x="40" y="265" width="880" height="86" rx="10" fill="#141524" stroke="#6B65C7" stroke-width="1" stroke-dasharray="4 3" />
+  <text class="th" x="58" y="283" dominant-baseline="central">4. lidar_prior_ba.py · LiDAR 先验相机 BA（Ceres）与 BA 路标点导出</text>
+  <g class="node c-purple">
+    <rect x="58" y="297" width="195" height="42" rx="6" />
+    <text class="chip-t" x="155.5" y="318" text-anchor="middle" dominant-baseline="central">SIFT 特征与三角化</text>
+  </g>
+  <line x1="256" y1="318" x2="271" y2="318" class="arr" marker-end="url(#arrow)" />
+  <g class="node c-purple">
+    <rect x="274" y="297" width="195" height="42" rx="6" />
+    <text class="chip-t" x="371.5" y="318" text-anchor="middle" dominant-baseline="central">重投影 + 轨迹先验</text>
+  </g>
+  <line x1="472" y1="318" x2="487" y2="318" class="arr" marker-end="url(#arrow)" />
+  <g class="node c-purple">
+    <rect x="490" y="297" width="195" height="42" rx="6" />
+    <text class="chip-t" x="587.5" y="318" text-anchor="middle" dominant-baseline="central">+ 点到面 3 轮优化</text>
+  </g>
+  <line x1="688" y1="318" x2="703" y2="318" class="arr" marker-end="url(#arrow)" />
+  <g class="node c-purple">
+    <rect x="706" y="297" width="196" height="42" rx="6" />
+    <text class="chip-t" x="804" y="318" text-anchor="middle" dominant-baseline="central">质量门限检查</text>
+  </g>
+
+  <!-- Gate branches -->
+  <path d="M480 351 L480 362 L265 362 L265 373" class="arr" marker-end="url(#arrow)" />
+  <path d="M480 362 L710 362 L710 373" class="arr" marker-end="url(#arrow)" />
+  <g class="node c-purple">
+    <rect x="40" y="375" width="450" height="48" rx="8" />
+    <text class="th" x="265" y="391" text-anchor="middle" dominant-baseline="central">通过：发布 images.txt + export/ba_landmarks/</text>
+    <text class="ts" x="265" y="409" text-anchor="middle" dominant-baseline="central">导出 BA 路标点与稀疏深度（不改动实测点云）</text>
+  </g>
+  <g class="node">
+    <rect class="box" x="506" y="375" width="414" height="48" rx="8" />
+    <text class="th" x="713" y="391" text-anchor="middle" dominant-baseline="central">未通过：保留 HBA 位姿并记录警告</text>
+    <text class="ts" x="713" y="409" text-anchor="middle" dominant-baseline="central">不阻断重建；下游跳过 BA 路标点监督</text>
+  </g>
+
+  <!-- Merge to Colorization -->
+  <path d="M265 423 L265 434 L480 434 L480 445" class="arr" marker-end="url(#arrow)" />
+  <path d="M713 423 L713 434 L480 434" class="arr" />
+  <g class="node">
+    <rect class="box" x="40" y="447" width="880" height="48" rx="8" />
+    <text class="th" x="480" y="463" text-anchor="middle" dominant-baseline="central">5. 点云多视角赋色与资产保留</text>
+    <text class="ts" x="480" y="481" text-anchor="middle" dominant-baseline="central">保留 5 mm 配准云 full_points.ply + 赋色 full_points_colored.ply（含 --drop-unobserved）；实测地图在 export/sparse/0/points3D.ply</text>
+  </g>
+
+  <line x1="480" y1="495" x2="480" y2="512" class="arr" marker-end="url(#arrow)" />
+
+  <!-- Stage 6: prepare_v4_v5_caches.py -->
+  <rect x="40" y="514" width="880" height="108" rx="10" fill="#181611" stroke="#C58E38" stroke-width="1" stroke-dasharray="4 3" />
+  <text class="th" x="58" y="532" dominant-baseline="central">6. prepare_v4_v5_caches.py · V4 / V5 专用几何与平面缓存（幂等）</text>
+  <g class="node c-amber">
+    <rect x="58" y="546" width="204" height="46" rx="6" />
+    <text class="chip-t" x="160" y="561" text-anchor="middle" dominant-baseline="central">自由空间与表面网格</text>
+    <text class="chip-s" x="160" y="579" text-anchor="middle" dominant-baseline="central">free-space · 4cm 朝向法向</text>
+  </g>
+  <g class="node c-amber">
+    <rect x="272" y="546" width="204" height="46" rx="6" />
+    <text class="chip-t" x="374" y="561" text-anchor="middle" dominant-baseline="central">LoS 去穿透稠密深度</text>
+    <text class="chip-s" x="374" y="579" text-anchor="middle" dominant-baseline="central">lidar-depth-losfree/</text>
+  </g>
+  <g class="node c-amber">
+    <rect x="486" y="546" width="204" height="46" rx="6" />
+    <text class="chip-t" x="588" y="561" text-anchor="middle" dominant-baseline="central">Plan A+ 路标点清洗</text>
+    <text class="chip-s" x="588" y="579" text-anchor="middle" dominant-baseline="central">clean_ba_landmarks.py</text>
+  </g>
+  <g class="node c-amber">
+    <rect x="700" y="546" width="202" height="46" rx="6" />
+    <text class="chip-t" x="801" y="561" text-anchor="middle" dominant-baseline="central">3D/2D 平面先验 v2</text>
+    <text class="chip-s" x="801" y="579" text-anchor="middle" dominant-baseline="central">墙 / 顶 / 地（VLM-free）</text>
+  </g>
+  <text class="ts" x="58" y="608" dominant-baseline="central">可选 glass-zones.json：提供时对点云、自由空间、表面网格、LoS 与 Plan A+ 黄色路标点执行豁免（缺省为空）</text>
+
+  <line x1="480" y1="622" x2="480" y2="639" class="arr" marker-end="url(#arrow)" />
+
+  <!-- Stage 7: Training presets -->
+  <rect x="40" y="641" width="880" height="162" rx="10" fill="#101824" stroke="#477EC2" stroke-width="1" stroke-dasharray="4 3" />
+  <text class="th" x="58" y="659" dominant-baseline="central">7. train_3dgut.py（staged-v25）· 薄壳 3DGS 训练（1.90M 上限 · SH3 · scale=1.0）</text>
+
+  <g class="node c-teal">
+    <rect x="58" y="673" width="414" height="76" rx="8" />
+    <rect class="badge" x="400" y="680" width="60" height="18" rx="9" />
+    <text class="badge-t" x="430" y="689" text-anchor="middle" dominant-baseline="central">默认推荐</text>
+    <text class="th" x="72" y="690" dominant-baseline="central">v5_instant_11ep_c7</text>
+    <text class="ts" x="72" y="710" dominant-baseline="central">InstantGS 渐进多分辨 4×→2×→1× + 真批渲染 C=8→7</text>
+    <text class="ts" x="72" y="729" dominant-baseline="central">11 ep · 训练耗时约 17.3 min · ~11.2 GB（5,660 帧基准）</text>
+  </g>
+
+  <g class="node c-blue">
+    <rect x="488" y="673" width="414" height="76" rx="8" />
+    <text class="th" x="502" y="690" dominant-baseline="central">v4_hybrid_mcmc_sad5mm</text>
+    <text class="ts" x="502" y="710" dominant-baseline="central">全分辨率 20 ep + 两阶段体素保护 Hybrid MCMC（SAD 5mm）</text>
+    <text class="ts" x="502" y="729" dominant-baseline="central">20 ep · 训练耗时约 50.4 min · ~5.6 GB（极致细节基准）</text>
+  </g>
+
+  <text class="ts" x="58" y="768" dominant-baseline="central">共性约束：Thin-Shell 薄壳 + 自由空间/LoS 防漂浮 + LiDAR 3D/2D 平面 + PPISP/Bilagrid + 高阶 SH 8-bit Adam 状态量化</text>
+  <text class="ts" x="58" y="787" dominant-baseline="central">兼容模式：3dgut_default / 3dgut_mcmc 直接使用实测 LiDAR 深度监督训练</text>
+
+  <line x1="480" y1="803" x2="480" y2="821" class="arr" marker-end="url(#arrow)" />
+
+  <!-- Stage 8: Outputs & Post-training Mesh -->
+  <g class="node">
+    <rect class="box" x="40" y="823" width="880" height="114" rx="8" />
+    <text class="th" x="480" y="844" text-anchor="middle" dominant-baseline="central">8. 结果发布、流式 LOD、实测 Mesh 与 Web Viewer</text>
+    <text class="ts" x="480" y="868" text-anchor="middle" dominant-baseline="central">高斯输出：3dgut/run-*/model.ply → 归档至 model/versions/（由 meta.json 指向）+ 流式 LOD（model/viewer/lod-meta.json）</text>
+    <text class="ts" x="480" y="891" text-anchor="middle" dominant-baseline="central">实测网格：基于 export/sparse/0/points3D.ply 生成 model/mesh/scene_mesh.{ply,obj}（自动流在训练后执行；/mesh 需已有 PLY）</text>
+    <text class="ts" x="480" y="914" text-anchor="middle" dominant-baseline="central">彩色点云：full_points_colored.ply（API /raw_cloud.ply 依次回退 raw_points_colored.ply → all_raw_points.pcd 转 PLY）</text>
+  </g>
+</svg>

@@ -1,0 +1,29 @@
+# Each native 3504x4672 image contributes five fully valid pinhole views.
+# Stereo rig refinement; original factory calibration remains calibration.yaml.
+calibration: calibration.rig-refined.yaml
+topics:
+  left: /camera_agent/img_left/compressed
+  right: /camera_agent/img_right/compressed
+width: 2048
+height: 1536
+hfov_deg: 90
+max_pose_gap_sec: 0.3
+min_pose_coverage: 0.98
+navigation_playback_rate: 2.0
+navigation_max_image_rate: 10
+depth_source: real_scans
+max_scan_time_residual_sec: 0.11
+max_scan_duration_sec: 0.3
+min_depth_points: 1000
+hba:
+  enabled: true
+  # Optional external pure-CPU LiDAR HBA (SCANNER_HBA_BINARY); cameras are refined
+  # afterwards by the backend's LiDAR-prior BA (scripts/lidar_prior_ba.py).
+  fusion_voxel_m: 0.03
+  fusion_max_points: 2000000
+views:
+  - {name: front, pitch_deg: 0, yaw_deg: 0}
+  - {name: up, pitch_deg: 45, yaw_deg: 0}
+  - {name: down, pitch_deg: -45, yaw_deg: 0}
+  - {name: left, pitch_deg: 0, yaw_deg: -35}
+  - {name: right, pitch_deg: 0, yaw_deg: 35}

@@ -1,0 +1,17 @@
+# SHARE SLAM S20 middle/navigation camera; native 640x480.
+cam_model: Pinhole
+cam_width: 640
+cam_height: 480
+# S20 also records the same calibrated sensor window in a larger JPEG.
+# Use the centre pixels at native resolution, without rescaling intrinsics.
+compressed_center_crop_from: [1280, 800]
+scale: 1.0
+cam_fx: 554.5168713944546
+cam_fy: 555.2676227782706
+cam_cx: 325.796513164864
+cam_cy: 258.15072430914586
+cam_d0: -0.10588169699207829
+cam_d1: 0.14804569982236437
+cam_d2: -0.000433741292629967
+cam_d3: -0.0019152220545884063
+cam_d4: -0.09144899058444891

@@ -1,0 +1,32 @@
+{
+  "FAST-LIVO2": {
+    "url": "https://github.com/hku-mars/FAST-LIVO2.git",
+    "commit": "0d2c0346107b75b59934975adec9a6eeeb913c64",
+    "license": "GPL-2.0"
+  },
+  "rpg_vikit": {
+    "url": "https://github.com/xuankuzcr/rpg_vikit.git",
+    "commit": "6c886c8e5d83997806e00294826d528cea3581dd",
+    "license": "GPL-3.0"
+  },
+  "gsplat": {
+    "url": "https://github.com/nerfstudio-project/gsplat.git",
+    "commit": "512d366b67073d77ca099ede742683c165dfc23b",
+    "license": "Apache-2.0"
+  },
+  "fused-ssim": {
+    "url": "https://github.com/rahul-goel/fused-ssim.git",
+    "commit": "a7c48d6",
+    "license": "MIT"
+  },
+  "supersplat": {
+    "url": "https://github.com/playcanvas/supersplat.git",
+    "commit": "080a15285122c37bfc740d12f1eb88ddfb3e34f4",
+    "license": "MIT"
+  },
+  "Sophus": {
+    "url": "https://github.com/strasdat/Sophus.git",
+    "commit": "58f542ea641c3dc89b75754e01a15d0e863da543",
+    "license": "MIT"
+  }
+}

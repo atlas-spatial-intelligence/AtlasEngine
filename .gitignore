@@ -1,0 +1,41 @@
+# Local datasets, jobs, and third-party checkouts
+data/
+vendor/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Compiled 3DGS CUDA extensions
+scripts/*.so
+scripts/build/
+
+# Node & generated frontend assets
+node_modules/
+frontend/dist/
+frontend/public/editor/
+frontend/public/viewer/
+
+# Local environment & secrets
+.env
+.env.local
+backend/.env
+*.key
+*.pem
+
+# Logs & runtime outputs
+*.log
+logs/
+outputs/
+runs/
+
+# Editor & OS
+.DS_Store
+.idea/
+*.swp

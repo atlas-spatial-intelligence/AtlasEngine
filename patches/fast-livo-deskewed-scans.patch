@@ -1,0 +1,92 @@
+diff --git a/include/LIVMapper.h b/include/LIVMapper.h
+index 46664d2..9ba5062 100644
+--- a/include/LIVMapper.h
++++ b/include/LIVMapper.h
+@@ -86,6 +86,8 @@ public:
+ 
+   bool lidar_map_inited = false, pcd_save_en = false, img_save_en = false, pub_effect_point_en = false, pose_output_en = false, ros_driver_fix_en = false, hilti_en = false;
+   int img_save_interval = 1, pcd_save_interval = -1, pcd_save_type = 0;
++  std::string scanner_scan_dir;
++  double scanner_scan_start_time = -1.0;
+   int pub_scan_num = 1;
+ 
+   StatesGroup imu_propagate, latest_ekf_state;
+@@ -184,4 +186,4 @@ public:
+   double aver_time_map_inre = 0;
+   bool colmap_output_en = false;
+ };
+-#endif
+\ No newline at end of file
++#endif
+diff --git a/src/LIVMapper.cpp b/src/LIVMapper.cpp
+index 15af354..1ce1215 100755
+--- a/src/LIVMapper.cpp
++++ b/src/LIVMapper.cpp
+@@ -11,6 +11,8 @@ which is included as part of this source code package.
+ */
+ 
+ #include "LIVMapper.h"
++#include <filesystem>
++#include <pcl/io/ply_io.h>
+ 
+ LIVMapper::LIVMapper(ros::NodeHandle &nh)
+     : extT(0, 0, 0),
+@@ -55,6 +57,7 @@ void LIVMapper::readParameters(ros::NodeHandle &nh)
+   nh.param<int>("common/img_en", img_en, 1);
+   nh.param<int>("common/lidar_en", lidar_en, 1);
+   nh.param<string>("common/img_topic", img_topic, "/left_camera/image");
++  nh.param<string>("pcd_save/scanner_scan_dir", scanner_scan_dir, "");
+ 
+   nh.param<bool>("vio/normal_en", normal_en, true);
+   nh.param<bool>("vio/inverse_composition_en", inverse_composition_en, false);
+@@ -249,6 +252,7 @@ void LIVMapper::processImu()
+ {
+   // double t0 = omp_get_wtime();
+ 
++  scanner_scan_start_time = LidarMeasures.last_lio_update_time;
+   p_imu->Process2(LidarMeasures, _state, feats_undistort);
+ 
+   if (gravity_align_en) gravityAlignment();
+@@ -442,6 +446,35 @@ void LIVMapper::handleLIO()
+   }
+   *pcl_w_wait_pub = *laserCloudWorld;
+ 
++  // Archive the actual IMU-deskewed LiDAR packet before image coloring,
++  // voxel downsampling or world-map accumulation. XYZ remain in the LiDAR
++  // frame at this LIO update endpoint; the paired pose is world <- LiDAR.
++  if (!scanner_scan_dir.empty())
++  {
++    std::filesystem::create_directories(scanner_scan_dir);
++    const double end_time = LidarMeasures.measures.back().lio_time;
++    const std::string filename = std::to_string(std::llround(end_time * 1e9)) + ".ply";
++    pcl::PointCloud<pcl::PointXYZ> scan;
++    scan.resize(feats_undistort->size());
++    for (size_t i = 0; i < scan.size(); ++i)
++    {
++      scan[i].x = feats_undistort->points[i].x;
++      scan[i].y = feats_undistort->points[i].y;
++      scan[i].z = feats_undistort->points[i].z;
++    }
++    if (pcl::io::savePLYFileBinary((std::filesystem::path(scanner_scan_dir) / filename).string(), scan) != 0)
++      throw std::runtime_error("Scanner failed to save deskewed LiDAR packet");
++    const M3D R_W_L = _state.rot_end * extR;
++    const V3D t_W_L = _state.rot_end * extT + _state.pos_end;
++    const Eigen::Quaterniond q_W_L(R_W_L);
++    std::ofstream index(std::filesystem::path(scanner_scan_dir) / "scans.txt", std::ios::app);
++    index << std::setprecision(17) << scanner_scan_start_time << " " << end_time << " "
++          << t_W_L.x() << " " << t_W_L.y() << " " << t_W_L.z() << " "
++          << q_W_L.x() << " " << q_W_L.y() << " " << q_W_L.z() << " " << q_W_L.w() << " "
++          << scan.size() << " " << filename << std::endl;
++    if (!index.good()) throw std::runtime_error("Scanner failed to save LiDAR packet pose");
++  }
++
+   publish_frame_world(pubLaserCloudFullRes, vio_manager);
+   if (pub_effect_point_en) publish_effect_world(pubLaserCloudEffect, voxelmap_manager->ptpl_list_);
+   if (voxelmap_manager->config_setting_.is_pub_plane_map_) voxelmap_manager->pubVoxelMap();
+@@ -1368,4 +1401,4 @@ void LIVMapper::publish_path(const ros::Publisher pubPath)
+   msg_body_pose.header.frame_id = "camera_init";
+   path.poses.push_back(msg_body_pose);
+   pubPath.publish(path);
+-}
+\ No newline at end of file
++}

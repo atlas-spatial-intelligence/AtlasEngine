@@ -1,0 +1,14 @@
+%YAML:1.0
+
+SerialNumber: "DA7535894"
+TopicName: "left_camera/image"
+TriggerEnable: 1
+ExposureAutoMode: 2
+AutoExposureTimeLower: 100
+AutoExposureTimeUpper: 20000
+image_scale: 0.5
+GainAuto: 2
+Gain: 15
+Gamma: 0.7
+GammaSelector: 1
+PixelFormat: 3

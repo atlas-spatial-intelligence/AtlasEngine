@@ -1,0 +1,18 @@
+name: scanner-ros
+channels:
+  - robostack-staging
+  - conda-forge
+dependencies:
+  - ros-noetic-ros-base
+  - ros-noetic-pcl-ros
+  - ros-noetic-cv-bridge
+  - ros-noetic-image-transport
+  - ros-noetic-tf
+  - ros-noetic-eigen-conversions
+  - compilers
+  - cmake
+  - make
+  - pkg-config
+  - pip
+  - pip:
+      - tqdm

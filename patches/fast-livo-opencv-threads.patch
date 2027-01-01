@@ -1,0 +1,15 @@
+diff --git a/src/main.cpp b/src/main.cpp
+--- a/src/main.cpp
++++ b/src/main.cpp
+@@ -1,7 +1,11 @@
++#include <opencv2/core.hpp>
+ #include "LIVMapper.h"
+ 
+ int main(int argc, char **argv)
+ {
++  // OpenCV defaults to one worker per core; tiny per-frame ops then pay
++  // ms-scale thread synchronization. Match FAST-LIVO2's own MP_PROC_NUM.
++  cv::setNumThreads(4);
+   ros::init(argc, argv, "laserMapping");
+   ros::NodeHandle nh;
+   image_transport::ImageTransport it(nh);

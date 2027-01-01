@@ -1,0 +1,2 @@
+# Unified patch context prefixes may precede upstream tab indentation.
+patches/*.patch whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab

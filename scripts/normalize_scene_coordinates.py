@@ -86,7 +86,6 @@ def transform_ply(source, target, transform):
 
 
 def estimate_transform(export, log_path):
-    import open3d as o3d
     text = log_path.read_text(errors='replace')
     matches = re.findall(r'IMU Initials: Gravity: ([\d.eE+-]+) ([\d.eE+-]+) ([\d.eE+-]+)', text)
     if not matches:
@@ -99,6 +98,7 @@ def estimate_transform(export, log_path):
     if not np.isfinite(up).all() or not 8 < np.linalg.norm(gravity) < 12:
         raise ValueError('Invalid initialized gravity')
     rotation = Rotation.align_vectors([[0, 0, 1]], [up])[0].as_matrix()
+    import open3d as o3d
     pc = o3d.io.read_point_cloud(str(export/'sparse/0/points3D.ply'))
     pc = pc.remove_non_finite_points().voxel_down_sample(.05)
     pc.rotate(rotation, center=(0, 0, 0))

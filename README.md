@@ -5,6 +5,7 @@
 中文 | [English](README_EN.md)
 
 [![Release: v0.1](https://img.shields.io/badge/Release-v0.1-blue.svg)](https://github.com/atlas-spatial-intelligence/AtlasEngine/releases/tag/v0.1)
+[![Tech Report](https://img.shields.io/badge/Tech%20Report-v0.1-7c3aed.svg)](docs/technical-report.md)
 [![License: MITNC-1.1](https://img.shields.io/badge/License-MITNC--1.1-red.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10+-blue.svg)](requirements-reconstruction.txt)
 [![Frontend: React 19 + Vite](https://img.shields.io/badge/Frontend-React%2019%20%2B%20Vite-61dafb.svg)](frontend/package.json)
@@ -127,7 +128,7 @@ AtlasEngine/
 ├── native/lidar_prior_ba/  # C++17 / CUDA LiDAR 先验相机 BA 求解器
 ├── config/                 # 多设备参考标定模板（Mid-360、Avia、SHARE S20 等）
 ├── patches/                # 可选上游组件兼容补丁
-├── docs/                   # 坐标系规范与架构图示
+├── docs/                   # 技术报告、坐标系规范与架构图示
 └── tests/                  # 管线核心单元测试
 ```
 

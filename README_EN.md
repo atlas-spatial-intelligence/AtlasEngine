@@ -5,6 +5,7 @@
 [中文](README.md) | English
 
 [![Release: v0.1](https://img.shields.io/badge/Release-v0.1-blue.svg)](https://github.com/atlas-spatial-intelligence/AtlasEngine/releases/tag/v0.1)
+[![Tech Report](https://img.shields.io/badge/Tech%20Report-v0.1-7c3aed.svg)](docs/technical-report.md)
 [![License: MITNC-1.1](https://img.shields.io/badge/License-MITNC--1.1-red.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10+-blue.svg)](requirements-reconstruction.txt)
 [![Frontend: React 19 + Vite](https://img.shields.io/badge/Frontend-React%2019%20%2B%20Vite-61dafb.svg)](frontend/package.json)
@@ -127,7 +128,7 @@ AtlasEngine/
 ├── native/lidar_prior_ba/  # C++17 / CUDA LiDAR-prior camera BA solver
 ├── config/                 # Multi-scanner calibration profiles (Mid-360, Avia, SHARE S20, etc.)
 ├── patches/                # Minimal compatibility patches for optional upstream tools
-├── docs/                   # Coordinate frame convention & architecture diagrams
+├── docs/                   # Technical report, coordinate frame convention & diagrams
 └── tests/                  # Core pipeline unit tests
 ```
 

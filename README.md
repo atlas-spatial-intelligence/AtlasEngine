@@ -40,14 +40,14 @@
 
 **核心 REST API 概览**（默认前缀 `http://127.0.0.1:8000`）：
 
-| 类别 | 接口 | 说明 |
-|---|---|---|
-| 系统与硬件 | `GET /api/health`、`GET /api/gpu` | 服务健康状态、可用训练模式、GPU 实时遥测 |
-| 任务创建与查询 | `POST /api/jobs`、`GET /api/jobs`、`GET /api/jobs/{job_id}` | 上传 `.bag`/`.zip` 创建重建任务、查询列表与详情 |
-| 流程控制 | `POST /api/jobs/{job_id}/extract`、`/train`、`/mesh`、`/retry` | 按阶段触发解析、指定模式训练、网格导出或失败重试 |
-| 实时监控 | `GET /api/jobs/{job_id}/logs`、`GET /api/jobs/{job_id}/training-curves` | 分阶段日志流（解析/训练/网格）与训练曲线采样 |
-| 资产预览与下载 | `GET /api/jobs/{job_id}/ply`、`/raw_cloud.ply`、`/scene_mesh.ply`、`/viewer/{path}` | 获取 3DGS PLY、稠密彩色点云、实测网格与流式 LOD 分块 |
-| 版本管理 | `GET /api/jobs/{job_id}/versions`、`POST .../versions`、`POST .../restore` | 查询、保存或回滚历史 3DGS 模型版本 |
+| 接口 | 说明 |
+|---|---|
+| `GET /api/health`<br>`GET /api/gpu` | **系统与硬件**：服务健康状态、可用训练模式、GPU 实时遥测 |
+| `POST /api/jobs`<br>`GET /api/jobs` · `/{job_id}` | **任务管理**：上传 `.bag` / `.zip` 创建任务，查询列表与详情 |
+| `POST /api/jobs/{job_id}/extract`<br>`.../train` · `.../mesh` · `.../retry` | **流程控制**：按阶段触发解析、训练、网格导出或失败重试 |
+| `GET /api/jobs/{job_id}/logs`<br>`.../training-curves` | **实时监控**：分阶段日志流（解析 / 训练 / 网格）与训练曲线 |
+| `GET /api/jobs/{job_id}/ply`<br>`.../raw_cloud.ply` · `.../scene_mesh.ply` · `.../viewer/{path}` | **资产获取**：3DGS PLY、稠密彩色点云、实测网格与流式 LOD |
+| `GET /api/jobs/{job_id}/versions`<br>`POST .../versions` · `POST .../restore` | **版本管理**：查询、保存或回滚历史 3DGS 模型版本 |
 
 ---
 

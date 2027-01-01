@@ -40,14 +40,14 @@
 
 **Core REST API Endpoints** (default base URL `http://127.0.0.1:8000`):
 
-| Group | Endpoints | Description |
-|---|---|---|
-| System & GPU | `GET /api/health`, `GET /api/gpu` | Service status, available training presets, live GPU metrics |
-| Jobs | `POST /api/jobs`, `GET /api/jobs`, `GET /api/jobs/{job_id}` | Upload `.bag`/`.zip` to create a job; list or inspect job status |
-| Pipeline Control | `POST /api/jobs/{job_id}/extract`, `/train`, `/mesh`, `/retry` | Trigger extraction, 3DGS training with chosen mode, mesh build, or retry |
-| Live Monitoring | `GET /api/jobs/{job_id}/logs`, `GET /api/jobs/{job_id}/training-curves` | Per-stage logs (`extract` / `train` / `mesh`) and live training curves |
-| Assets & Streaming | `GET /api/jobs/{job_id}/ply`, `/raw_cloud.ply`, `/scene_mesh.ply`, `/viewer/{path}` | Serve 3DGS PLY, dense colored cloud, measured mesh, and streaming LOD chunks |
-| Versioning | `GET /api/jobs/{job_id}/versions`, `POST .../versions`, `POST .../restore` | List, snapshot, download, or restore historical 3DGS PLY versions |
+| Endpoints | Description |
+|---|---|
+| `GET /api/health`<br>`GET /api/gpu` | **System & GPU**: Service health, available presets, live GPU metrics |
+| `POST /api/jobs`<br>`GET /api/jobs` · `/{job_id}` | **Jobs**: Upload `.bag` / `.zip` to create a job; list or inspect status |
+| `POST /api/jobs/{job_id}/extract`<br>`.../train` · `.../mesh` · `.../retry` | **Pipeline Control**: Trigger extraction, training, mesh export, or retry |
+| `GET /api/jobs/{job_id}/logs`<br>`.../training-curves` | **Live Monitoring**: Per-stage logs (`extract` / `train` / `mesh`) & curves |
+| `GET /api/jobs/{job_id}/ply`<br>`.../raw_cloud.ply` · `.../scene_mesh.ply` · `.../viewer/{path}` | **Assets & Streaming**: 3DGS PLY, dense cloud, mesh & streaming LOD |
+| `GET /api/jobs/{job_id}/versions`<br>`POST .../versions` · `POST .../restore` | **Versioning**: List, snapshot, download, or restore historical PLY versions |
 
 ---
 

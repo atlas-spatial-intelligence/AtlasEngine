@@ -2,7 +2,7 @@
 
 **通用 LiDAR-Visual 三维重建引擎**
 
-在线体验：[engine.atlas3d.cn](https://engine.atlas3d.cn) *（即将上线，目前仅支持中国用户）*
+在线体验：[engine.atlas3d.cn](https://engine.atlas3d.cn) *（即将上线）*
 
 [English](README.md) | 中文
 
@@ -68,7 +68,7 @@
 
 ## Web 工作台与 API 接口
 
-> **公网在线工作台（[engine.atlas3d.cn](https://engine.atlas3d.cn)）即将上线**：托管体验版即将发布（目前仅支持中国用户）；当前已完整开源前端与后端代码，在本地或内网 GPU 工作站部署后即可直接使用全部 Web 功能与 REST API（后端启动后可访问 `/docs` 查看完整 OpenAPI/Swagger 文档）。
+> **公网在线工作台（[engine.atlas3d.cn](https://engine.atlas3d.cn)）即将上线**：托管体验版即将发布；当前已完整开源前端与后端代码，在本地或内网 GPU 工作站部署后即可直接使用全部 Web 功能与 REST API（后端启动后可访问 `/docs` 查看完整 OpenAPI/Swagger 文档）。
 
 | 场景工作台 | 拖拽上传扫描包 |
 | :---: | :---: |

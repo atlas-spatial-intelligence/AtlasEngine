@@ -2,7 +2,7 @@
 
 **General-Purpose LiDAR-Visual 3D Reconstruction Engine**
 
-Try it on website: [engine.atlas3d.cn](https://engine.atlas3d.cn) *(coming soon — currently for users in China only)*
+Try it on website: [engine.atlas3d.cn](https://engine.atlas3d.cn) *(coming soon)*
 
 English | [中文](README_ZH.md)
 
@@ -68,7 +68,7 @@ End-to-end outputs aligned in the same canonical metric world frame (measured po
 
 ## Web Workbench & REST API
 
-> **Hosted Web Portal ([engine.atlas3d.cn](https://engine.atlas3d.cn)) — Coming Soon**: Our online workbench will be released soon (currently supported for users in China only). In the meantime, the full frontend and backend are open-source and ready to run on your local or LAN GPU workstation, with interactive OpenAPI/Swagger documentation automatically served at `/docs`.
+> **Hosted Web Portal ([engine.atlas3d.cn](https://engine.atlas3d.cn)) — Coming Soon**: Our online workbench will be released soon. In the meantime, the full frontend and backend are open-source and ready to run on your local or LAN GPU workstation, with interactive OpenAPI/Swagger documentation automatically served at `/docs`.
 
 | Scene Workbench | Drag-and-Drop Scan Upload |
 | :---: | :---: |

@@ -1,6 +1,6 @@
 # AtlasEngine (v0.1)
 
-**Spatial 3D Reconstruction Engine & Web Workbench for SHARE SLAM S20 and ROS1 LiDAR-Visual Captures**
+**General-Purpose LiDAR-Visual 3D Reconstruction Engine & Web Workbench**
 
 [中文](README.md) | English
 
@@ -11,17 +11,17 @@
 
 **AtlasEngine** is the open-source spatial intelligence engine by **Atlas Spatial Intelligence (ASI)**.
 
-> **Scope of `v0.1`**: This initial public release focuses specifically on **high-precision 3D scene reconstruction** (not a game or physics simulation engine). It provides an end-to-end pipeline and web workbench turning raw **SHARE SLAM S20** captures (`.bag` / project `.zip`) and ROS1 LiDAR-IMU-Camera bags into **1 cm dense colored point clouds, high-fidelity 3D Gaussian Splatting (`V5` / `V4` / `3DGUT`), streaming LODs, and measured Poisson surface meshes**.
+> **Scope of `v0.1`**: This initial public release focuses on **hardware-agnostic, high-precision 3D scene reconstruction** (not a game or physics simulation engine). Built for multi-sensor LiDAR-IMU-Camera captures, it turns raw scan bags into **1 cm dense colored point clouds, high-fidelity 3D Gaussian Splatting (`V5` / `V4` / `3DGUT`), streaming LODs, and measured Poisson surface meshes**.
 
 ---
 
-## Pipeline Overview
+## Architecture
 
-![SHARE S20 LiDAR-Prior 3DGS Pipeline](docs/assets/s20-lidar-prior-pipeline.svg)
+![AtlasEngine Pipeline](docs/assets/atlas-pipeline-en.svg)
 
 ## Key Features
 
-- **SHARE SLAM S20 Ready**: Bundled calibration profile ([config/fast_livo_s20/](config/fast_livo_s20/README.md)) supporting navigation SLAM, dual-fisheye 5-view pinhole projection, and real IMU-deskewed per-frame scan depths.
+- **Hardware-Agnostic Core**: Geometry registration, coordinate normalization, LiDAR-prior BA, V5/V4/3DGUT training, and measured mesh export all operate on a clean COLMAP + per-frame depth interface; supporting new scanners requires only a calibration profile or lightweight input adapter.
 - **Canonical Metric Frame**: Automatic gravity alignment (`+Y` up, dominant floor at `y = 0`, true metric scale) applied before training so point clouds, 3DGS PLYs, and meshes share one world frame ([docs/coordinate-frame.md](docs/coordinate-frame.md)).
 - **1 cm Dense Colored Cloud & LiDAR-Prior BA**: Per-scan registration, free-space moving-object carving, plane-projection denoising, exposure-normalized multi-view coloring, and custom C++/CUDA camera BA ([native/lidar_prior_ba/](native/lidar_prior_ba/README.md)).
 - **Production 3DGS Presets**:
@@ -29,6 +29,24 @@
   - `v4_hybrid_mcmc_sad5mm` *(maximum quality)*: Full-resolution 20-epoch Thin-Shell + two-stage Hybrid MCMC.
   - `3dgut_default` / `3dgut_mcmc`: Classic 3DGUT (Unscented Transform + 3D eval via `gsplat`) with measured LiDAR depth supervision.
 - **Measured Mesh & Streaming Viewer**: Automated Poisson surface mesh export, browser streaming LOD generation (`splat-transform`), built-in SuperSplat Viewer, and Three.js point-cloud/mesh inspection.
+
+---
+
+## Supported Scanners & Roadmap
+
+**Bundled reference profiles in `v0.1`** (see [config/](config/)):
+
+| Profile (`--profile`) | Target Hardware |
+|---|---|
+| `mid360_pinhole` | Livox Mid-360 + generic pinhole camera (ROS1) |
+| `mid360_640x512` | Livox Mid-360 + 640×512 industrial camera (ROS1) |
+| `avia_cbd` | Livox Avia + pinhole camera (ROS1) |
+| `s20` | SHARE SLAM S20 dual-fisheye + navigation rig ([profile notes](config/fast_livo_s20/README.md)) |
+| Custom ROS1 Rig | Add a `camera.yaml` + `lidar.yaml` profile — zero code changes required |
+
+**`v0.2` Roadmap**:
+- **Generic `export.zip` (COLMAP + per-frame depth) direct import**, enabling any handheld, mobile, or robotic LiDAR scanner to enter reconstruction and training without FAST-LIVO2;
+- Native **ROS2 (`.db3` / `.mcap`)** ingestion and expanded multi-camera fisheye/panoramic projection models.
 
 ---
 
@@ -80,14 +98,14 @@ bash scripts/build_3dgut_extensions.sh
 ### 2. Optional Native & Upstream Components
 
 - **FAST-LIVO2 (required for raw ROS1 `.bag` SLAM)**: `conda env create -f environment-ros.yml && bash scripts/build_fast_livo.sh`
-- **LiDAR-Prior Camera BA (recommended for SHARE S20)**: `bash scripts/build_lidar_prior_ba.sh` (see [native/lidar_prior_ba/README.md](native/lidar_prior_ba/README.md) for GPU solver)
+- **LiDAR-Prior Camera BA (recommended for multi-camera rigs)**: `bash scripts/build_lidar_prior_ba.sh` (see [native/lidar_prior_ba/README.md](native/lidar_prior_ba/README.md) for GPU solver)
 - **External LiDAR HBA (optional, GPLv2 upstream — not bundled)**: enable via `SCANNER_HBA_ENABLED=true` and `SCANNER_HBA_BINARY=/path/to/lidar_hba`
 
-### 3. Configure & Launch Workbench
+### 3. Pick a Device Profile & Launch Workbench
 
 ```bash
-# Generate SHARE S20 local config (writes backend/.env; see backend/.env.example)
-python scripts/configure_local.py --profile s20
+# Generate local config (writes backend/.env; profiles: mid360_pinhole | mid360_640x512 | avia_cbd | s20)
+python scripts/configure_local.py --profile mid360_pinhole
 
 # Install frontend packages
 cd frontend && npm ci && cd ..
@@ -107,9 +125,9 @@ AtlasEngine/
 ├── frontend/               # React 19 + Vite + Three.js + SuperSplat Viewer workbench
 ├── scripts/                # Extraction, dense cloud, BA, V4/V5/3DGUT trainer, CUDA kernels & mesh
 ├── native/lidar_prior_ba/  # C++17 / CUDA LiDAR-prior camera BA solver
-├── config/                 # Device calibration profiles (SHARE S20, Mid-360, Avia)
+├── config/                 # Multi-scanner calibration profiles (Mid-360, Avia, SHARE S20, etc.)
 ├── patches/                # Minimal compatibility patches for optional upstream tools
-├── docs/                   # Coordinate frame convention & pipeline diagram
+├── docs/                   # Coordinate frame convention & architecture diagrams
 └── tests/                  # Core pipeline unit tests
 ```
 

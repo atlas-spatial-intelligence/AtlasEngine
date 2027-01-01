@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 314" width="1120" height="314" role="img" aria-label="AtlasEngine General 3D Reconstruction Pipeline">
+  <defs>
+    <filter id="card-shadow" x="-6%" y="-6%" width="112%" height="116%">
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 1.5 1.5 L 8.5 5 L 1.5 8.5" fill="none" stroke="#94A3B8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <style>
+      text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif; }
+      .brand { font-size: 16px; font-weight: 700; fill: #0F172A; }
+      .sub { font-size: 12.5px; fill: #64748B; }
+      .ver { font-size: 11px; font-weight: 600; fill: #4F46E5; }
+      .step { font-size: 10.5px; font-weight: 700; letter-spacing: 0.6px; }
+      .title { font-size: 15px; font-weight: 700; fill: #0F172A; }
+      .item { font-size: 12px; font-weight: 500; fill: #334155; }
+      .item-muted { font-size: 11.5px; font-weight: 500; fill: #64748B; }
+      .foot { font-size: 11.5px; fill: #64748B; }
+    </style>
+  </defs>
+
+  <!-- Canvas -->
+  <rect x="1" y="1" width="1118" height="312" rx="16" fill="#FAFBFC" stroke="#E2E8F0" stroke-width="1.2"/>
+
+  <!-- Header -->
+  <text x="38" y="37" class="brand">AtlasEngine</text>
+  <rect x="142" y="23" width="42" height="20" rx="10" fill="#EEF2FF" stroke="#C7D2FE" stroke-width="1"/>
+  <text x="163" y="37" text-anchor="middle" class="ver">v0.1</text>
+  <text x="196" y="37" class="sub">General LiDAR-Visual 3D Reconstruction Engine &amp; Workbench</text>
+
+  <!-- Card 1: Sensor Input -->
+  <g filter="url(#card-shadow)">
+    <rect x="38" y="62" width="240" height="208" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+  </g>
+  <rect x="54" y="76" width="68" height="20" rx="6" fill="#EFF6FF"/>
+  <text x="88" y="90" text-anchor="middle" class="step" fill="#2563EB">STAGE 01</text>
+  <text x="54" y="118" class="title">Multi-Sensor Input</text>
+  <rect x="54" y="132" width="208" height="34" rx="7" fill="#F8FAFC" stroke="#E2E8F0"/>
+  <text x="158" y="153" text-anchor="middle" class="item">ROS1 LiDAR + IMU + Camera</text>
+  <rect x="54" y="174" width="208" height="34" rx="7" fill="#F8FAFC" stroke="#E2E8F0"/>
+  <text x="158" y="195" text-anchor="middle" class="item">YAML Calibration Profiles</text>
+  <rect x="54" y="216" width="208" height="34" rx="7" fill="#F8FAFC" stroke="#CBD5E1" stroke-dasharray="4 3"/>
+  <text x="158" y="237" text-anchor="middle" class="item-muted">v0.2: Generic Bundle &amp; ROS2</text>
+
+  <!-- Connector 1 -> 2 -->
+  <line x1="283" y1="166" x2="300" y2="166" stroke="#94A3B8" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <!-- Card 2: Geometry & Pose -->
+  <g filter="url(#card-shadow)">
+    <rect x="306" y="62" width="240" height="208" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+  </g>
+  <rect x="322" y="76" width="68" height="20" rx="6" fill="#F0FDFA"/>
+  <text x="356" y="90" text-anchor="middle" class="step" fill="#0D9488">STAGE 02</text>
+  <text x="322" y="118" class="title">Geometry &amp; Pose</text>
+  <rect x="322" y="132" width="208" height="34" rx="7" fill="#F8FAFC" stroke="#E2E8F0"/>
+  <text x="426" y="153" text-anchor="middle" class="item">FAST-LIVO2 &amp; Gravity +Y Frame</text>
+  <rect x="322" y="174" width="208" height="34" rx="7" fill="#F8FAFC" stroke="#E2E8F0"/>
+  <text x="426" y="195" text-anchor="middle" class="item">1 cm Dense Cloud &amp; Denoising</text>
+  <rect x="322" y="216" width="208" height="34" rx="7" fill="#F8FAFC" stroke="#E2E8F0"/>
+  <text x="426" y="237" text-anchor="middle" class="item">LiDAR-Prior Camera BA (CUDA)</text>
+
+  <!-- Connector 2 -> 3 -->
+  <line x1="551" y1="166" x2="568" y2="166" stroke="#94A3B8" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <!-- Card 3: 3D Reconstruction -->
+  <g filter="url(#card-shadow)">
+    <rect x="574" y="62" width="240" height="208" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+  </g>
+  <rect x="590" y="76" width="68" height="20" rx="6" fill="#EEF2FF"/>
+  <text x="624" y="90" text-anchor="middle" class="step" fill="#4F46E5">STAGE 03</text>
+  <text x="590" y="118" class="title">3D Reconstruction</text>
+  <rect x="590" y="132" width="208" height="34" rx="7" fill="#F8FAFC" stroke="#E2E8F0"/>
+  <text x="694" y="153" text-anchor="middle" class="item">V5 Fast (11ep) · V4 Quality (20ep)</text>
+  <rect x="590" y="174" width="208" height="34" rx="7" fill="#F8FAFC" stroke="#E2E8F0"/>
+  <text x="694" y="195" text-anchor="middle" class="item">Thin-Shell + Hybrid MCMC</text>
+  <rect x="590" y="216" width="208" height="34" rx="7" fill="#F8FAFC" stroke="#E2E8F0"/>
+  <text x="694" y="237" text-anchor="middle" class="item">Measured Poisson Surface Mesh</text>
+
+  <!-- Connector 3 -> 4 -->
+  <line x1="819" y1="166" x2="836" y2="166" stroke="#94A3B8" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <!-- Card 4: Workbench & API -->
+  <g filter="url(#card-shadow)">
+    <rect x="842" y="62" width="240" height="208" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+  </g>
+  <rect x="858" y="76" width="68" height="20" rx="6" fill="#F5F3FF"/>
+  <text x="892" y="90" text-anchor="middle" class="step" fill="#7C3AED">STAGE 04</text>
+  <text x="858" y="118" class="title">Workbench &amp; API</text>
+  <rect x="858" y="132" width="208" height="34" rx="7" fill="#F8FAFC" stroke="#E2E8F0"/>
+  <text x="962" y="153" text-anchor="middle" class="item">SuperSplat Streaming LOD</text>
+  <rect x="858" y="174" width="208" height="34" rx="7" fill="#F8FAFC" stroke="#E2E8F0"/>
+  <text x="962" y="195" text-anchor="middle" class="item">Cloud / Mesh Viewer &amp; Versions</text>
+  <rect x="858" y="216" width="208" height="34" rx="7" fill="#F8FAFC" stroke="#E2E8F0"/>
+  <text x="962" y="237" text-anchor="middle" class="item">REST API · Live Metrics &amp; GPU</text>
+
+  <!-- Footer -->
+  <text x="560" y="295" text-anchor="middle" class="foot">Canonical Metric +Y-Up World Frame  ·  Hardware-Agnostic Core Engine  ·  Optional External LiDAR HBA</text>
+</svg>

@@ -13,8 +13,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         '--profile',
-        choices=('s20', 'mid360_pinhole', 'mid360_640x512', 'avia_cbd'),
-        default='s20',
+        choices=('mid360_pinhole', 'mid360_640x512', 'avia_cbd', 's20'),
+        default='mid360_pinhole',
     )
     parser.add_argument(
         '--train-mode',

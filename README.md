@@ -1,6 +1,6 @@
 # AtlasEngine (v0.1)
 
-**面向 SHARE SLAM S20 与 ROS1 多传感器采集包的三维重建引擎与 Web 工作台**
+**通用 LiDAR-Visual 三维重建引擎与 Web 工作台**
 
 中文 | [English](README_EN.md)
 
@@ -11,17 +11,17 @@
 
 **AtlasEngine** 是 **阿忒拉斯空间智能（Atlas Spatial Intelligence, ASI）** 开源的空间智能三维引擎。
 
-> **`v0.1` 版本定位**：当前首个开源版本聚焦于**高精度三维场景重建**（并非游戏或物理仿真引擎），提供从 **SHARE SLAM S20 原始采集包**（`.bag` / 项目 `.zip`）及通用 ROS1 LiDAR-IMU-Camera 数据到 **1 cm 稠密彩色点云、高质量 3DGS（V5 / V4 / 3DGUT）、流式 LOD 与实测 Poisson 网格** 的端到端重建管线与 Web 工作台。
+> **`v0.1` 版本定位**：当前首个开源版本聚焦于**设备无关的高精度三维场景重建**（并非游戏或物理仿真引擎），面向多传感器 LiDAR-IMU-Camera 采集数据，提供从原始扫描包到 **1 cm 稠密彩色点云、高质量 3DGS（V5 / V4 / 3DGUT）、流式 LOD 与实测 Poisson 网格** 的端到端重建管线与 Web 工作台。
 
 ---
 
-## 重建流程
+## 整体架构
 
-![SHARE S20 LiDAR-Prior 3DGS Pipeline](docs/assets/s20-lidar-prior-pipeline.svg)
+![AtlasEngine Pipeline](docs/assets/atlas-pipeline-zh.svg)
 
 ## 核心特性
 
-- **SHARE S20 开箱即用**：内置 [config/fast_livo_s20/](config/fast_livo_s20/README.md) 标定模板，支持导航相机 SLAM + 左右双鱼眼 5 视角去畸变投影 + 实测逐帧去畸变 LiDAR 深度。
+- **设备无关的重建内核**：几何配准、坐标归一化、LiDAR 先验 BA、V5/V4/3DGUT 3DGS 与实测网格导出均基于标准 COLMAP + 逐帧深度接口，换设备只需切换或新增前端标定模板。
 - **统一米制重力坐标系**：训练前自动完成重力对齐（`+Y` 向上、主地面归零、保持真实米制尺度），点云、3DGS 与实测 Mesh 共用同一世界系（见 [docs/coordinate-frame.md](docs/coordinate-frame.md)）。
 - **1 cm 稠密彩色点云 & LiDAR 先验 BA**：逐帧扫描配准、动态物体自由空间雕刻、平面投影去噪、多视角曝光归一赋色，并配备原创 C++/CUDA 相机 BA 求解器（[native/lidar_prior_ba/](native/lidar_prior_ba/README.md)）。
 - **生产级 3DGS 训练预设**：
@@ -29,6 +29,24 @@
   - `v4_hybrid_mcmc_sad5mm`（极致质量档）：全分辨率 20 轮 Thin-Shell + 两阶段 Hybrid MCMC。
   - `3dgut_default` / `3dgut_mcmc`：经典 3DGUT（无迹变换投影 + 3D 高斯响应）配实测 LiDAR 深度监督。
 - **实测表面网格 & 流式预览**：自动导出实测点云 Poisson Mesh，生成 Web 流式 LOD 分块，内置 SuperSplat Viewer 与 Three.js 点云/网格检视器。
+
+---
+
+## 支持的扫描设备与演进规划
+
+**`v0.1` 开箱即用的参考配置模板**（位于 [config/](config/)）：
+
+| 配置名（`--profile`） | 适用硬件 |
+|---|---|
+| `mid360_pinhole` | Livox Mid-360 + 通用针孔相机（ROS1） |
+| `mid360_640x512` | Livox Mid-360 + 640×512 工业相机（ROS1） |
+| `avia_cbd` | Livox Avia + 针孔相机（ROS1） |
+| `s20` | SHARE SLAM S20 双鱼眼 + 导航相机（[配置说明](config/fast_livo_s20/README.md)） |
+| 自定义 ROS1 设备 | 新增 `camera.yaml` + `lidar.yaml` 标定模板即可零代码接入 |
+
+**`v0.2` 演进方向（Roadmap）**：
+- 开放**标准 `export.zip`（COLMAP + 逐帧深度）直传入口**，让任意品牌手持/车载/机器人扫描仪无需依赖 FAST-LIVO2 即可一键接入重建与训练；
+- 原生支持 **ROS2（`.db3` / `.mcap`）** 采集包与更多多相机鱼眼/全景标定模型。
 
 ---
 
@@ -80,14 +98,14 @@ bash scripts/build_3dgut_extensions.sh
 ### 2. 可选原生与上游组件
 
 - **FAST-LIVO2（原始 ROS1 `.bag` SLAM 解析必需）**：`conda env create -f environment-ros.yml && bash scripts/build_fast_livo.sh`
-- **LiDAR 先验相机 BA（推荐用于 SHARE S20）**：`bash scripts/build_lidar_prior_ba.sh`（GPU 加速见 [native/lidar_prior_ba/README.md](native/lidar_prior_ba/README.md)）
+- **LiDAR 先验相机 BA（推荐用于多相机刚体扫描仪）**：`bash scripts/build_lidar_prior_ba.sh`（GPU 加速见 [native/lidar_prior_ba/README.md](native/lidar_prior_ba/README.md)）
 - **外部 LiDAR HBA（可选，GPLv2 上游，不随本仓库分发）**：配置 `SCANNER_HBA_ENABLED=true` 与 `SCANNER_HBA_BINARY=/path/to/lidar_hba`
 
-### 3. 生成配置并启动工作台
+### 3. 选择设备模板并启动工作台
 
 ```bash
-# 生成 SHARE S20 本地配置（写入 backend/.env，全部参数见 backend/.env.example）
-python scripts/configure_local.py --profile s20
+# 按设备生成本地配置（写入 backend/.env，可选 mid360_pinhole / mid360_640x512 / avia_cbd / s20）
+python scripts/configure_local.py --profile mid360_pinhole
 
 # 安装前端依赖
 cd frontend && npm ci && cd ..
@@ -107,9 +125,9 @@ AtlasEngine/
 ├── frontend/               # React 19 + Vite + Three.js + SuperSplat Viewer 工作台
 ├── scripts/                # 解析、稠密点云、BA、V4/V5/3DGUT 训练、CUDA 算子与网格导出
 ├── native/lidar_prior_ba/  # C++17 / CUDA LiDAR 先验相机 BA 求解器
-├── config/                 # 设备标定模板（SHARE S20、Mid-360、Avia）
+├── config/                 # 多设备参考标定模板（Mid-360、Avia、SHARE S20 等）
 ├── patches/                # 可选上游组件兼容补丁
-├── docs/                   # 坐标系规范与管线图示
+├── docs/                   # 坐标系规范与架构图示
 └── tests/                  # 管线核心单元测试
 ```
 

@@ -31,8 +31,8 @@ deliverable cloud from every deskewed scan instead:
            3 mm apart). ``--output-grid 0`` denoises and outputs the ``--voxel`` centroids as before;
 4. outliers statistical outlier removal (``--sor-k`` neighbours, ``--sor-std`` deviations).
 
-Validated against reference SHARE S20 multi-room indoor captures
-(docs/pointcloud-color-masks-lod.md): plane thickness 5.6-5.8 mm -> 1.2-1.7 mm, density on par,
+Validated against reference SHARE S20 multi-room indoor captures:
+plane thickness 5.6-5.8 mm -> 1.2-1.7 mm, density on par,
 full coverage. Block planes added 2026-11-25: the k-neighbour projection alone moved only 55 % of
 the reference scan points. Per-scan registration (~4 mm residual) aligns
 denoised surfaces undulate by 1-2 mm. Tail filter and raw-return denoise with a 5 mm grid added

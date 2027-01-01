@@ -134,7 +134,7 @@ def pixel_to_world_tangents(means, frame, jacobian_only=False):
     safe=torch.where(valid,det,torch.ones_like(det))
     inverse=torch.stack((j11,-j01,-j10,j00),-1).reshape(-1,2,2)/safe[:,None,None]
     # code-v13: R^T [J^-1; 0] by broadcasting. The former einsum('ij,njk->nik') ran as a batched GEMM of 1.5M tiny
-    # matrices (cutlass sgemm, ~3.7 ms per call on asi-gpu0); same values up to float rounding.
+    # matrices (cutlass sgemm, ~3.7 ms per call on RTX 5090); same values up to float rounding.
     rt=view[:2,:3].T  # R^T restricted to the camera x, y columns: rt[i, j] = R[j, i]
     world_basis=rt[None,:,0,None]*inverse[:,None,0,:]+rt[None,:,1,None]*inverse[:,None,1,:]
     return torch.where(valid[:,None,None],world_basis,torch.zeros_like(world_basis))

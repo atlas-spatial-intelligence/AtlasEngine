@@ -16,6 +16,20 @@
 
 ---
 
+## Reconstruction Showcase
+
+End-to-end outputs aligned in the same canonical metric world frame (measured point cloud, AtlasEngine 3DGS render, and measured Poisson mesh from the exact same camera pose):
+
+![AtlasEngine Tri-View Showcase](docs/assets/showcase-triview.png)
+
+<p align="center">
+  <img src="docs/assets/demo-3dgs-walkthrough.gif" alt="AtlasEngine 3DGS Free-Viewpoint Walkthrough" width="760" />
+  <br />
+  <sub>Free-viewpoint 3DGS walkthrough rendered directly from an AtlasEngine-reconstructed scene</sub>
+</p>
+
+---
+
 ## Architecture
 
 ![AtlasEngine Pipeline](docs/assets/atlas-pipeline-en.svg)
@@ -54,6 +68,10 @@
 ## Web Workbench & REST API
 
 > **Hosted Web Portal — Coming Soon**: Our public online workbench is under preparation. In the meantime, the full frontend and backend are open-source and ready to run on your local or LAN GPU workstation, with interactive OpenAPI/Swagger documentation automatically served at `/docs`.
+
+| Scene Workbench | Drag-and-Drop Scan Upload |
+| :---: | :---: |
+| ![AtlasEngine Web Workbench](docs/assets/web-workbench.png) | ![AtlasEngine Upload Modal](docs/assets/web-upload-modal.png) |
 
 **Web Workbench Capabilities**: drag-and-drop upload, job queue and preset selection, live GPU telemetry, real-time PSNR / loss / Gaussian count charts, streaming 3DGS preview, point-cloud & mesh inspection, PLY version management, and artifact downloads.
 
@@ -116,6 +134,10 @@ bash scripts/start_backend.sh
 bash scripts/start_frontend.sh
 ```
 
+### 4. Sample Data
+
+A public outdoor multi-sensor sample `.bag` and reference reconstruction outputs are being packaged for GitHub Releases so developers without a scanner can test the full pipeline end-to-end. Feel free to open an Issue to request priority support for additional scanner rigs.
+
 ---
 
 ## Repository Layout
@@ -130,6 +152,21 @@ AtlasEngine/
 ├── patches/                # Minimal compatibility patches for optional upstream tools
 ├── docs/                   # Technical report, coordinate frame convention & diagrams
 └── tests/                  # Core pipeline unit tests
+```
+
+---
+
+## Citation
+
+If AtlasEngine is useful for your research or engineering workflow, please consider citing:
+
+```bibtex
+@software{atlasengine2026,
+  title  = {AtlasEngine: General-Purpose LiDAR-Visual 3D Reconstruction Engine and Web Workbench},
+  author = {{Atlas Spatial Intelligence (ASI)}},
+  year   = {2026},
+  url    = {https://github.com/atlas-spatial-intelligence/AtlasEngine}
+}
 ```
 
 ---

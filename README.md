@@ -16,6 +16,20 @@
 
 ---
 
+## 重建效果展示
+
+同一真实米制世界坐标系下的端到端输出（实测点云 / AtlasEngine 3DGS / 实测 Poisson 表面网格严格同视角对齐）：
+
+![AtlasEngine Tri-View Showcase](docs/assets/showcase-triview.png)
+
+<p align="center">
+  <img src="docs/assets/demo-3dgs-walkthrough.gif" alt="AtlasEngine 3DGS Free-Viewpoint Walkthrough" width="760" />
+  <br />
+  <sub>AtlasEngine 自训 3DGS 实景自由漫游渲染（无实拍视频叠加，真实米制重力坐标系）</sub>
+</p>
+
+---
+
 ## 整体架构
 
 ![AtlasEngine Pipeline](docs/assets/atlas-pipeline-zh.svg)
@@ -54,6 +68,10 @@
 ## Web 工作台与 API 接口
 
 > **公网在线工作台（托管体验版）即将上线（Coming Soon）**；当前已完整开源前端与后端代码，在本地或内网 GPU 工作站部署后即可直接使用全部 Web 功能与 REST API（后端启动后可访问 `/docs` 查看完整 OpenAPI/Swagger 文档）。
+
+| 场景工作台 | 拖拽上传扫描包 |
+| :---: | :---: |
+| ![AtlasEngine Web Workbench](docs/assets/web-workbench.png) | ![AtlasEngine Upload Modal](docs/assets/web-upload-modal.png) |
 
 **Web 端主要能力**：拖拽上传采集包、任务队列与模式切换、GPU 显存/利用率实时监控、PSNR / Loss / 高斯数实时曲线、3DGS 流式浏览、彩色点云/网格检视、模型版本管理与一键下载。
 
@@ -116,6 +134,10 @@ bash scripts/start_backend.sh
 bash scripts/start_frontend.sh
 ```
 
+### 4. 示例数据（Sample Data）
+
+公开室外多传感器测试样例（`.bag`）与对应重建参考结果正在整理打包，将发布于 GitHub Releases，便于无采集设备的开发者直接体验完整管线；也欢迎在 Issues 中反馈你希望优先支持的硬件型号。
+
 ---
 
 ## 目录结构
@@ -130,6 +152,21 @@ AtlasEngine/
 ├── patches/                # 可选上游组件兼容补丁
 ├── docs/                   # 技术报告、坐标系规范与架构图示
 └── tests/                  # 管线核心单元测试
+```
+
+---
+
+## 引用（Citation）
+
+如果 AtlasEngine 对你的研究或工程项目有帮助，欢迎按以下格式引用：
+
+```bibtex
+@software{atlasengine2026,
+  title  = {AtlasEngine: General-Purpose LiDAR-Visual 3D Reconstruction Engine and Web Workbench},
+  author = {{Atlas Spatial Intelligence (ASI)}},
+  year   = {2026},
+  url    = {https://github.com/atlas-spatial-intelligence/AtlasEngine}
+}
 ```
 
 ---

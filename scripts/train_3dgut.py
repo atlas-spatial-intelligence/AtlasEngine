@@ -134,7 +134,7 @@ def ssim(x, y):
     if x.is_cuda and x.dtype == torch.float32:
         # code-v12 (2026-11-27): fused-ssim (rahul-goel/fused-ssim a7c48d6), same window, constants and valid interior;
         # value within 1e-5 and gradient within 2e-5 relative of the convolution version below, fwd+bwd 0.8 vs 6.3 ms
-        # at 2048x1536 (asi-gpu0). Built into $X/pylib-fused-ssim (put it on PYTHONPATH).
+        # at 2048x1536 (RTX 5090). Built into $X/pylib-fused-ssim (put it on PYTHONPATH).
         try:
             from fused_ssim import fused_ssim
         except ImportError:

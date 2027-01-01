@@ -25,7 +25,7 @@ End-to-end outputs aligned in the same canonical metric world frame (measured po
 <p align="center">
   <img src="docs/assets/demo-3dgs-walkthrough.gif" alt="AtlasEngine 3DGS Free-Viewpoint Walkthrough" width="760" />
   <br />
-  <sub>Free-viewpoint 3DGS walkthrough rendered directly from an AtlasEngine-reconstructed scene</sub>
+  <sub>3D spatial materialization wave: point-scale Gaussians expanding through metric 3D space into photorealistic AtlasEngine rendering</sub>
 </p>
 
 ---

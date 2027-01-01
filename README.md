@@ -25,7 +25,7 @@
 <p align="center">
   <img src="docs/assets/demo-3dgs-walkthrough.gif" alt="AtlasEngine 3DGS Free-Viewpoint Walkthrough" width="760" />
   <br />
-  <sub>AtlasEngine 自训 3DGS 实景自由漫游渲染（无实拍视频叠加，真实米制重力坐标系）</sub>
+  <sub>三维空间物化波：细密 3D 点云微粒沿真实空间纵深由近及远演变为照片级 AtlasEngine 3DGS 实景</sub>
 </p>
 
 ---

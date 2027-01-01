@@ -1,0 +1,122 @@
+# AtlasEngine (v0.1)
+
+**Spatial 3D Reconstruction Engine & Web Workbench for SHARE SLAM S20 and ROS1 LiDAR-Visual Captures**
+
+[中文](README.md) | English
+
+[![Release: v0.1](https://img.shields.io/badge/Release-v0.1-blue.svg)](https://github.com/atlas-spatial-intelligence/AtlasEngine/releases/tag/v0.1)
+[![License: MITNC-1.1](https://img.shields.io/badge/License-MITNC--1.1-red.svg)](LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/Python-3.10+-blue.svg)](requirements-reconstruction.txt)
+[![Frontend: React 19 + Vite](https://img.shields.io/badge/Frontend-React%2019%20%2B%20Vite-61dafb.svg)](frontend/package.json)
+
+**AtlasEngine** is the open-source spatial intelligence engine by **Atlas Spatial Intelligence (ASI)**.
+
+> **Scope of `v0.1`**: This initial public release focuses specifically on **high-precision 3D scene reconstruction** (not a game or physics simulation engine). It provides an end-to-end pipeline and web workbench turning raw **SHARE SLAM S20** captures (`.bag` / project `.zip`) and ROS1 LiDAR-IMU-Camera bags into **1 cm dense colored point clouds, high-fidelity 3D Gaussian Splatting (`V5` / `V4` / `3DGUT`), streaming LODs, and measured Poisson surface meshes**.
+
+---
+
+## Pipeline Overview
+
+![SHARE S20 LiDAR-Prior 3DGS Pipeline](docs/assets/s20-lidar-prior-pipeline.svg)
+
+## Key Features
+
+- **SHARE SLAM S20 Ready**: Bundled calibration profile ([config/fast_livo_s20/](config/fast_livo_s20/README.md)) supporting navigation SLAM, dual-fisheye 5-view pinhole projection, and real IMU-deskewed per-frame scan depths.
+- **Canonical Metric Frame**: Automatic gravity alignment (`+Y` up, dominant floor at `y = 0`, true metric scale) applied before training so point clouds, 3DGS PLYs, and meshes share one world frame ([docs/coordinate-frame.md](docs/coordinate-frame.md)).
+- **1 cm Dense Colored Cloud & LiDAR-Prior BA**: Per-scan registration, free-space moving-object carving, plane-projection denoising, exposure-normalized multi-view coloring, and custom C++/CUDA camera BA ([native/lidar_prior_ba/](native/lidar_prior_ba/README.md)).
+- **Production 3DGS Presets**:
+  - `v5_instant_11ep_c7` *(default fast high-quality)*: Progressive multi-resolution (`4x -> 2x -> 1x`), batched multi-view rasterization, Thin-Shell regularization, LiDAR Planes v2, zero-mean PPISP/Bilagrid appearance, and Hybrid MCMC.
+  - `v4_hybrid_mcmc_sad5mm` *(maximum quality)*: Full-resolution 20-epoch Thin-Shell + two-stage Hybrid MCMC.
+  - `3dgut_default` / `3dgut_mcmc`: Classic 3DGUT (Unscented Transform + 3D eval via `gsplat`) with measured LiDAR depth supervision.
+- **Measured Mesh & Streaming Viewer**: Automated Poisson surface mesh export, browser streaming LOD generation (`splat-transform`), built-in SuperSplat Viewer, and Three.js point-cloud/mesh inspection.
+
+---
+
+## Web Workbench & REST API
+
+> **Hosted Web Portal — Coming Soon**: Our public online workbench is under preparation. In the meantime, the full frontend and backend are open-source and ready to run on your local or LAN GPU workstation, with interactive OpenAPI/Swagger documentation automatically served at `/docs`.
+
+**Web Workbench Capabilities**: drag-and-drop upload, job queue and preset selection, live GPU telemetry, real-time PSNR / loss / Gaussian count charts, streaming 3DGS preview, point-cloud & mesh inspection, PLY version management, and artifact downloads.
+
+**Core REST API Endpoints** (default base URL `http://127.0.0.1:8000`):
+
+| Group | Endpoints | Description |
+|---|---|---|
+| System & GPU | `GET /api/health`, `GET /api/gpu` | Service status, available training presets, live GPU metrics |
+| Jobs | `POST /api/jobs`, `GET /api/jobs`, `GET /api/jobs/{job_id}` | Upload `.bag`/`.zip` to create a job; list or inspect job status |
+| Pipeline Control | `POST /api/jobs/{job_id}/extract`, `/train`, `/mesh`, `/retry` | Trigger extraction, 3DGS training with chosen mode, mesh build, or retry |
+| Live Monitoring | `GET /api/jobs/{job_id}/logs`, `GET /api/jobs/{job_id}/training-curves` | Per-stage logs (`extract` / `train` / `mesh`) and live training curves |
+| Assets & Streaming | `GET /api/jobs/{job_id}/ply`, `/raw_cloud.ply`, `/scene_mesh.ply`, `/viewer/{path}` | Serve 3DGS PLY, dense colored cloud, measured mesh, and streaming LOD chunks |
+| Versioning | `GET /api/jobs/{job_id}/versions`, `POST .../versions`, `POST .../restore` | List, snapshot, download, or restore historical 3DGS PLY versions |
+
+---
+
+## Quick Start
+
+Requirements: Linux + NVIDIA GPU (CUDA 12.x, Python 3.10/3.11, Node.js 20 recommended).
+
+### 1. Core Python Dependencies & CUDA Extensions
+
+```bash
+conda create -n atlas-engine python=3.10 -y && conda activate atlas-engine
+
+# Install CUDA-compatible PyTorch first, then pipeline requirements
+pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
+pip install -r requirements-reconstruction.txt
+
+# Install pinned gsplat and fused-ssim (see upstream-pins.json)
+git clone https://github.com/nerfstudio-project/gsplat.git vendor/gsplat
+git -C vendor/gsplat checkout 512d366b67073d77ca099ede742683c165dfc23b
+pip install --no-build-isolation -e vendor/gsplat
+
+git clone https://github.com/rahul-goel/fused-ssim.git vendor/fused-ssim
+git -C vendor/fused-ssim checkout a7c48d6
+pip install --no-build-isolation -e vendor/fused-ssim
+
+# Build custom CUDA kernels (RaDe depth, fused shape, selective optimizer)
+bash scripts/build_3dgut_extensions.sh
+```
+
+### 2. Optional Native & Upstream Components
+
+- **FAST-LIVO2 (required for raw ROS1 `.bag` SLAM)**: `conda env create -f environment-ros.yml && bash scripts/build_fast_livo.sh`
+- **LiDAR-Prior Camera BA (recommended for SHARE S20)**: `bash scripts/build_lidar_prior_ba.sh` (see [native/lidar_prior_ba/README.md](native/lidar_prior_ba/README.md) for GPU solver)
+- **External LiDAR HBA (optional, GPLv2 upstream — not bundled)**: enable via `SCANNER_HBA_ENABLED=true` and `SCANNER_HBA_BINARY=/path/to/lidar_hba`
+
+### 3. Configure & Launch Workbench
+
+```bash
+# Generate SHARE S20 local config (writes backend/.env; see backend/.env.example)
+python scripts/configure_local.py --profile s20
+
+# Install frontend packages
+cd frontend && npm ci && cd ..
+
+# Start backend (:8000) and frontend (:5173), or use bash scripts/tmux_start.sh
+bash scripts/start_backend.sh
+bash scripts/start_frontend.sh
+```
+
+---
+
+## Repository Layout
+
+```text
+AtlasEngine/
+├── backend/                # FastAPI server, job queue, pipeline orchestration & unit tests
+├── frontend/               # React 19 + Vite + Three.js + SuperSplat Viewer workbench
+├── scripts/                # Extraction, dense cloud, BA, V4/V5/3DGUT trainer, CUDA kernels & mesh
+├── native/lidar_prior_ba/  # C++17 / CUDA LiDAR-prior camera BA solver
+├── config/                 # Device calibration profiles (SHARE S20, Mid-360, Avia)
+├── patches/                # Minimal compatibility patches for optional upstream tools
+├── docs/                   # Coordinate frame convention & pipeline diagram
+└── tests/                  # Core pipeline unit tests
+```
+
+---
+
+## License & Security
+
+- Original code by ASI is licensed under **MIT + No Capture License (`MITNC-1.1`)**, synced verbatim from [the-shop/mitnc (`v1.1`)](https://github.com/the-shop/mitnc/blob/v1.1/LICENSE). See [LICENSE](LICENSE).
+- All third-party dependencies and optional external tools remain under their respective upstream licenses — see [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
+- See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md) for contribution and deployment guidelines.

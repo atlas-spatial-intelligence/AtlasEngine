@@ -1,90 +1,70 @@
 # AtlasEngine (v0.1)
 
-**Spatial 3D Reconstruction Engine & Web Workbench for SHARE SLAM S20 and ROS1 LiDAR-Visual Captures**
+**面向 SHARE SLAM S20 与 ROS1 多传感器采集包的三维重建引擎与 Web 工作台**
 
-[![Version: v0.1](https://img.shields.io/badge/Release-v0.1-blue.svg)](https://github.com/atlas-spatial-intelligence/AtlasEngine/releases/tag/v0.1)
+中文 | [English](README_EN.md)
+
+[![Release: v0.1](https://img.shields.io/badge/Release-v0.1-blue.svg)](https://github.com/atlas-spatial-intelligence/AtlasEngine/releases/tag/v0.1)
 [![License: MITNC-1.1](https://img.shields.io/badge/License-MITNC--1.1-red.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10+-blue.svg)](requirements-reconstruction.txt)
-[![Frontend: React + Vite](https://img.shields.io/badge/Frontend-React%2019%20%2B%20Vite-61dafb.svg)](frontend/package.json)
+[![Frontend: React 19 + Vite](https://img.shields.io/badge/Frontend-React%2019%20%2B%20Vite-61dafb.svg)](frontend/package.json)
 
-**AtlasEngine** is the open-source spatial intelligence engine by **Atlas Spatial Intelligence (ASI)**.
+**AtlasEngine** 是 **阿忒拉斯空间智能（Atlas Spatial Intelligence, ASI）** 开源的空间智能三维引擎。
 
-> **What is included in `v0.1`?**
-> `v0.1` is our initial public release focused specifically on **high-precision 3D scene reconstruction** (not a game or physics simulation engine). It provides an end-to-end pipeline and interactive web workbench for turning raw **SHARE SLAM S20** captures (`.bag` or project `.zip`) and standard ROS1 LiDAR-IMU-Camera bags into:
-> - **1 cm dense colored point clouds** (scan-registered, free-space carved, denoised, and exposure-normalized),
-> - **High-fidelity 3D Gaussian Splatting (`V5` / `V4` / `3DGUT`)** with browser streaming LODs, and
-> - **Measured Poisson surface meshes** in a single canonical gravity-aligned metric coordinate frame (`+Y` up).
+> **`v0.1` 版本定位**：当前首个开源版本聚焦于**高精度三维场景重建**（并非游戏或物理仿真引擎），提供从 **SHARE SLAM S20 原始采集包**（`.bag` / 项目 `.zip`）及通用 ROS1 LiDAR-IMU-Camera 数据到 **1 cm 稠密彩色点云、高质量 3DGS（V5 / V4 / 3DGUT）、流式 LOD 与实测 Poisson 网格** 的端到端重建管线与 Web 工作台。
 
 ---
 
-## Pipeline Overview
+## 重建流程
 
 ![SHARE S20 LiDAR-Prior 3DGS Pipeline](docs/assets/s20-lidar-prior-pipeline.svg)
 
-```mermaid
-flowchart LR
-  A["Raw Capture<br/>SHARE S20 .bag / .zip"] --> B["FAST-LIVO2 SLAM<br/>+ Dual-Fisheye Projection"]
-  B --> C["Optional External HBA<br/>+ Coordinate Normalization (+Y up)"]
-  C --> D["Dense Cloud (1 cm)<br/>Free-Space Carving & Denoise"]
-  D --> E["LiDAR-Prior Camera BA<br/>(CUDA / Ceres) + View Coloring"]
-  E --> F["V4/V5 Geometry & Plane Caches<br/>(LoS Depth, Surface Grid, Planes v2)"]
-  F --> G["3DGS Training<br/>V5 Fast (11ep) / V4 Quality (20ep) / 3DGUT"]
-  G --> H["Web Workbench<br/>Streaming LOD · PLY Versions · Measured Mesh"]
-```
+## 核心特性
 
-### Key Features
-
-- **SHARE SLAM S20 Native Support**: Out-of-the-box calibration profile (`config/fast_livo_s20/`) for navigation camera + LiDAR + high-resolution dual-fisheye cameras (5 rectified pinhole virtual views per fisheye exposure) with real IMU-deskewed per-frame scan depths.
-- **Canonical Metric Coordinate Frame**: Automatic gravity alignment (`+Y` up, dominant floor at `y = 0`, metric scale preserved) applied before training so point clouds, 3DGS PLYs, streaming LODs, and meshes share one exact world frame — see [docs/coordinate-frame.md](docs/coordinate-frame.md).
-- **1 cm Deliverable Dense Point Cloud**: Built from every deskewed scan (`scripts/build_dense_cloud.py`) with per-scan registration, moving-object free-space carving, plane-projection denoising, statistical outlier removal, and exposure-normalized multi-view coloring.
-- **LiDAR-Prior Camera BA (`native/lidar_prior_ba`)**: Custom C++ / CUDA dense Schur & Ceres bundle adjustment locking camera poses and visual landmarks against the fixed LiDAR surface reference.
-- **High-Quality 3DGS Presets (`scripts/train_3dgut.py`)**:
-  - `v5_instant_11ep_c7` *(default)*: Progressive multi-resolution (`4x -> 2x -> 1x`) + batched multi-view rasterization + Thin-Shell regularization + LiDAR Planes v2 + zero-mean PPISP/Bilagrid appearance + Hybrid MCMC.
-  - `v4_hybrid_mcmc_sad5mm`: Full-resolution 20-epoch Thin-Shell + two-stage Hybrid MCMC (SAD 5 mm) for maximum detail.
-  - `3dgut_default` / `3dgut_mcmc`: Classic 3DGUT (Unscented Transform + 3D evaluation via `gsplat`) with annealed measured LiDAR depth supervision.
-- **Measured Poisson Mesh**: Automatic watertight/open-surface triangle mesh built from measured point geometry (`scripts/export_lidar_mesh.py`).
-- **Interactive Web Workbench (`backend/` + `frontend/`)**:
-  - Drag-and-drop upload, task queue, real-time GPU telemetry, and live PSNR / loss / Gaussian count curves.
-  - Built-in **SuperSplat Viewer** with streaming LOD chunks (`splat-transform`), Three.js point cloud & mesh inspection, PLY version history, and optional SuperSplat editor integration.
+- **SHARE S20 开箱即用**：内置 [config/fast_livo_s20/](config/fast_livo_s20/README.md) 标定模板，支持导航相机 SLAM + 左右双鱼眼 5 视角去畸变投影 + 实测逐帧去畸变 LiDAR 深度。
+- **统一米制重力坐标系**：训练前自动完成重力对齐（`+Y` 向上、主地面归零、保持真实米制尺度），点云、3DGS 与实测 Mesh 共用同一世界系（见 [docs/coordinate-frame.md](docs/coordinate-frame.md)）。
+- **1 cm 稠密彩色点云 & LiDAR 先验 BA**：逐帧扫描配准、动态物体自由空间雕刻、平面投影去噪、多视角曝光归一赋色，并配备原创 C++/CUDA 相机 BA 求解器（[native/lidar_prior_ba/](native/lidar_prior_ba/README.md)）。
+- **生产级 3DGS 训练预设**：
+  - `v5_instant_11ep_c7`（默认快速高质档）：多分辨率渐进（4×→2×→1×）+ 真批渲染 + Thin-Shell + LiDAR Planes v2 + 零均值 PPISP/Bilagrid + Hybrid MCMC。
+  - `v4_hybrid_mcmc_sad5mm`（极致质量档）：全分辨率 20 轮 Thin-Shell + 两阶段 Hybrid MCMC。
+  - `3dgut_default` / `3dgut_mcmc`：经典 3DGUT（无迹变换投影 + 3D 高斯响应）配实测 LiDAR 深度监督。
+- **实测表面网格 & 流式预览**：自动导出实测点云 Poisson Mesh，生成 Web 流式 LOD 分块，内置 SuperSplat Viewer 与 Three.js 点云/网格检视器。
 
 ---
 
-## Repository Structure
+## Web 工作台与 API 接口
 
-```text
-AtlasEngine/
-├── backend/                  # FastAPI backend API, job queue, pipeline orchestration & unit tests
-├── frontend/                 # React 19 + Vite + Three.js + SuperSplat Viewer web workbench
-├── scripts/                  # Extraction, dense cloud, BA, V4/V5/3DGUT trainer, CUDA kernels & mesh export
-├── native/lidar_prior_ba/    # C++17 / CUDA LiDAR-prior camera bundle adjustment solver
-├── config/                   # Device calibration profiles (SHARE S20, Mid-360, Avia)
-├── patches/                  # Minimal compatibility patches for optional upstream tools
-├── tests/                    # Pipeline & algorithm unit tests
-├── docs/                     # Coordinate frame spec & pipeline diagrams
-├── LICENSE                   # MIT + No Capture License (MITNC-1.1)
-└── THIRD_PARTY_LICENSES.md   # Upstream license boundaries & acknowledgments
-```
+> **公网在线工作台（托管体验版）即将上线（Coming Soon）**；当前已完整开源前端与后端代码，在本地或内网 GPU 工作站部署后即可直接使用全部 Web 功能与 REST API（后端启动后可访问 `/docs` 查看完整 OpenAPI/Swagger 文档）。
+
+**Web 端主要能力**：拖拽上传采集包、任务队列与模式切换、GPU 显存/利用率实时监控、PSNR / Loss / 高斯数实时曲线、3DGS 流式浏览、彩色点云/网格检视、模型版本管理与一键下载。
+
+**核心 REST API 概览**（默认前缀 `http://127.0.0.1:8000`）：
+
+| 类别 | 接口 | 说明 |
+|---|---|---|
+| 系统与硬件 | `GET /api/health`、`GET /api/gpu` | 服务健康状态、可用训练模式、GPU 实时遥测 |
+| 任务创建与查询 | `POST /api/jobs`、`GET /api/jobs`、`GET /api/jobs/{job_id}` | 上传 `.bag`/`.zip` 创建重建任务、查询列表与详情 |
+| 流程控制 | `POST /api/jobs/{job_id}/extract`、`/train`、`/mesh`、`/retry` | 按阶段触发解析、指定模式训练、网格导出或失败重试 |
+| 实时监控 | `GET /api/jobs/{job_id}/logs`、`GET /api/jobs/{job_id}/training-curves` | 分阶段日志流（解析/训练/网格）与训练曲线采样 |
+| 资产预览与下载 | `GET /api/jobs/{job_id}/ply`、`/raw_cloud.ply`、`/scene_mesh.ply`、`/viewer/{path}` | 获取 3DGS PLY、稠密彩色点云、实测网格与流式 LOD 分块 |
+| 版本管理 | `GET /api/jobs/{job_id}/versions`、`POST .../versions`、`POST .../restore` | 查询、保存或回滚历史 3DGS 模型版本 |
 
 ---
 
-## Quick Start
+## 快速开始
 
-### 1. Python Environment & Core Dependencies
+运行环境：Linux + NVIDIA GPU（推荐 CUDA 12.x、Python 3.10/3.11、Node.js 20）。
 
-AtlasEngine runs on Linux with an NVIDIA GPU (CUDA 12.x, PyTorch 2.x recommended).
+### 1. 安装核心依赖与 CUDA 扩展
 
 ```bash
-# 1. Create Python environment (Python 3.10 or 3.11)
-conda create -n atlas-engine python=3.10 -y
-conda activate atlas-engine
+conda create -n atlas-engine python=3.10 -y && conda activate atlas-engine
 
-# 2. Install CUDA-compatible PyTorch first (adjust index URL for your CUDA version)
+# 安装与本机 CUDA 匹配的 PyTorch，再安装管线依赖
 pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
-
-# 3. Install pipeline & backend Python dependencies
 pip install -r requirements-reconstruction.txt
 
-# 4. Install pinned gsplat & fused-ssim from source (see upstream-pins.json)
+# 安装固定版本的 gsplat 与 fused-ssim（版本锁定见 upstream-pins.json）
 git clone https://github.com/nerfstudio-project/gsplat.git vendor/gsplat
 git -C vendor/gsplat checkout 512d366b67073d77ca099ede742683c165dfc23b
 pip install --no-build-isolation -e vendor/gsplat
@@ -93,76 +73,50 @@ git clone https://github.com/rahul-goel/fused-ssim.git vendor/fused-ssim
 git -C vendor/fused-ssim checkout a7c48d6
 pip install --no-build-isolation -e vendor/fused-ssim
 
-# 5. Build custom CUDA extensions (RaDe depth, fused shape, selective optimizer)
+# 编译自定义 CUDA 算子（RaDe 深度、形状约束、选择性优化器）
 bash scripts/build_3dgut_extensions.sh
 ```
 
-### 2. Optional Native & Upstream Components
+### 2. 可选原生与上游组件
 
-- **FAST-LIVO2 (required for raw ROS1 `.bag` SLAM extraction)**:
-  Create the ROS1 conda environment (`environment-ros.yml`) and build upstream FAST-LIVO2 + `rpg_vikit` with our patches:
-  ```bash
-  conda env create -f environment-ros.yml
-  bash scripts/build_fast_livo.sh
-  ```
-- **LiDAR-Prior Camera BA (recommended for SHARE S20)**:
-  See [native/lidar_prior_ba/README.md](native/lidar_prior_ba/README.md) to compile CPU (Ceres) and GPU (CUDA Schur) solvers:
-  ```bash
-  bash scripts/build_lidar_prior_ba.sh
-  bash scripts/build_lidar_prior_ba_gpu.sh
-  ```
-- **External LiDAR HBA (optional, GPLv2 upstream — not bundled)**:
-  If you use an external `lidar_hba` binary built from upstream [hku-mars/HBA](https://github.com/hku-mars/HBA), enable it via `SCANNER_HBA_ENABLED=true` and `SCANNER_HBA_BINARY=/path/to/lidar_hba`.
-- **Optional SuperSplat Editor**:
-  The streaming SuperSplat Viewer works out of the box via `npm install`. To enable the optional in-browser splat editor, clone upstream `playcanvas/supersplat` at the pinned commit in [upstream-pins.json](upstream-pins.json), apply `patches/supersplat-local.patch`, and run `bash scripts/sync_editor.sh`.
+- **FAST-LIVO2（原始 ROS1 `.bag` SLAM 解析必需）**：`conda env create -f environment-ros.yml && bash scripts/build_fast_livo.sh`
+- **LiDAR 先验相机 BA（推荐用于 SHARE S20）**：`bash scripts/build_lidar_prior_ba.sh`（GPU 加速见 [native/lidar_prior_ba/README.md](native/lidar_prior_ba/README.md)）
+- **外部 LiDAR HBA（可选，GPLv2 上游，不随本仓库分发）**：配置 `SCANNER_HBA_ENABLED=true` 与 `SCANNER_HBA_BINARY=/path/to/lidar_hba`
 
-### 3. Generate Local Configuration
+### 3. 生成配置并启动工作台
 
 ```bash
-# Configure for SHARE SLAM S20 (writes backend/.env)
+# 生成 SHARE S20 本地配置（写入 backend/.env，全部参数见 backend/.env.example）
 python scripts/configure_local.py --profile s20
-```
 
-You can inspect or customize all `SCANNER_*` environment variables in [backend/.env.example](backend/.env.example) (for example `SCANNER_CUDA_DEVICE=0`, `SCANNER_TRAIN_MODE=v5_instant_11ep_c7`).
-
-### 4. Start the Workbench
-
-```bash
-# Install frontend packages & sync SuperSplat Viewer assets
+# 安装前端依赖
 cd frontend && npm ci && cd ..
 
-# Terminal 1: FastAPI backend (default http://127.0.0.1:8000)
+# 启动后端（:8000）与前端（:5173），也可用 bash scripts/tmux_start.sh 一键后台启动
 bash scripts/start_backend.sh
-
-# Terminal 2: Vite frontend (default http://127.0.0.1:5173)
 bash scripts/start_frontend.sh
 ```
 
-Or launch both in a tmux session via `bash scripts/tmux_start.sh` (stop with `bash scripts/tmux_stop.sh`).
-
 ---
 
-## Running Tests & Verification
+## 目录结构
 
-```bash
-# Backend unit tests
-PYTHONPATH=backend pytest backend/tests/ -q
-
-# Frontend type-check & production build
-cd frontend && npm run build
+```text
+AtlasEngine/
+├── backend/                # FastAPI 后端、任务队列、管线编排与单元测试
+├── frontend/               # React 19 + Vite + Three.js + SuperSplat Viewer 工作台
+├── scripts/                # 解析、稠密点云、BA、V4/V5/3DGUT 训练、CUDA 算子与网格导出
+├── native/lidar_prior_ba/  # C++17 / CUDA LiDAR 先验相机 BA 求解器
+├── config/                 # 设备标定模板（SHARE S20、Mid-360、Avia）
+├── patches/                # 可选上游组件兼容补丁
+├── docs/                   # 坐标系规范与管线图示
+└── tests/                  # 管线核心单元测试
 ```
 
 ---
 
-## License
+## 开源协议与安全
 
-AtlasEngine's original code is released under the **MIT + No Capture License (`MITNC-1.1`, `LicenseRef-MITNC-1.1`)**, synced verbatim from [the-shop/mitnc (`v1.1`)](https://github.com/the-shop/mitnc/blob/v1.1/LICENSE). See [LICENSE](LICENSE) for full terms.
-
-- Permissive MIT-style use, modification, and distribution for all non-Excluded parties under `MITNC-1.1`.
-- All third-party dependencies, upstream tools, and optional copyleft external binaries remain governed exclusively by their own upstream licenses — see [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
-
----
-
-## Security & Deployment
-
-The workbench is intended for local workstations or trusted LAN servers. Please review [SECURITY.md](SECURITY.md) before exposing any service ports on shared networks.
+- 本仓库 ASI 原创代码采用 **MIT + No Capture License（`MITNC-1.1`）**，原文同步自 [the-shop/mitnc (`v1.1`)](https://github.com/the-shop/mitnc/blob/v1.1/LICENSE)，详见 [LICENSE](LICENSE)。
+- 所有第三方依赖与可选外部工具均严格遵循各自上游许可，详见 [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md)。
+- 贡献指南与安全部署说明请参见 [CONTRIBUTING.md](CONTRIBUTING.md) 与 [SECURITY.md](SECURITY.md)。

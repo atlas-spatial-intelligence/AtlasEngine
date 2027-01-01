@@ -14,7 +14,7 @@ import {
   type Job,
   type PlyVersion,
 } from '../api'
-import AppShell from '../components/AppShell'
+import AppShell, { BrandMark } from '../components/AppShell'
 import { editorEnabled, formatBytes, isCorridorExample, previewMode } from '../scanner'
 import PointCloudViewer from '../components/PointCloudViewer'
 import MeshViewer from '../components/MeshViewer'
@@ -425,8 +425,12 @@ export default function ViewerPage() {
   return (
     <AppShell bare>
       <div className={mode === 'splat' ? 'viewer-toolbar' : 'viewer-toolbar browse-toolbar'}>
+        <Link to="/" className="viewer-brand" aria-label="返回 AtlasEngine 首页">
+          <BrandMark compact />
+          <span>AtlasEngine</span>
+        </Link>
+
         <label className="field">
-          <span>场景</span>
           <select
             aria-label="场景"
             value={id ?? ''}
@@ -447,7 +451,7 @@ export default function ViewerPage() {
             className={mode === 'stream' ? 'active' : ''}
             aria-selected={mode === 'stream'} disabled={!canViewScene}
             title={canViewScene ? '浏览高斯重建场景' : '训练完成后可浏览 3DGS'}
-            onClick={() => setMode('stream')}>3DGS 场景</button>
+            onClick={() => setMode('stream')}>3DGS</button>
           <button
             type="button"
             role="tab"
@@ -457,7 +461,7 @@ export default function ViewerPage() {
             title={canShowCloud ? '查看解析融合点云' : '该任务无融合点云'}
             onClick={() => setMode('cloud')}
           >
-            融合点云
+            点云
           </button>
           {canShowMesh && <button type="button" role="tab"
             className={mode === 'mesh' ? 'active' : ''}
@@ -466,13 +470,13 @@ export default function ViewerPage() {
           {canEdit && <button type="button" role="tab"
             className={mode === 'splat' ? 'active' : ''}
             aria-selected={mode === 'splat'}
-            onClick={() => setMode('splat')}>编辑 3DGS</button>}
+            onClick={() => setMode('splat')}>编辑</button>}
         </div>
 
         {mode === 'splat' && (
           <label className="field field-history">
-            <span>历史版本</span>
             <select
+              aria-label="历史版本"
               value={currentVersionId ?? ''}
               onChange={(e) => {
                 const vid = e.target.value
@@ -494,18 +498,26 @@ export default function ViewerPage() {
         )}
 
         {mode === 'stream' && job?.has_viewer_lod && job.has_ply && (
-          <select className="scene-quality" aria-label="3DGS 画质" value={original ? 'original' : 'stream'}
-            title={job.ply_size_bytes ? `原始画质加载完整模型（${formatBytes(job.ply_size_bytes)}）` : '选择 3DGS 画质'}
-            onChange={event => changeQuality(event.target.value)}>
-            <option value="stream">快速浏览</option>
-            <option value="original">原始画质{!original && job.ply_size_bytes ? ` · ${formatBytes(job.ply_size_bytes)}` : ''}</option>
-          </select>
+          <div className="quality-seg" role="group" aria-label="3DGS 画质">
+            <button
+              type="button"
+              className={!original ? 'active' : ''}
+              aria-pressed={!original}
+              onClick={() => changeQuality('stream')}
+            >
+              流式
+            </button>
+            <button
+              type="button"
+              className={original ? 'active' : ''}
+              aria-pressed={original}
+              title={job.ply_size_bytes ? `原始画质加载完整模型（${formatBytes(job.ply_size_bytes)}）` : '加载原始画质'}
+              onClick={() => changeQuality('original')}
+            >
+              原画
+            </button>
+          </div>
         )}
-        <span className="toolbar-hint">
-          {loading ? '' : mode === 'stream' ? (original ? '完整 PLY · 首次加载可能较慢' : '拖动旋转 · 滚轮缩放 · WASD 移动') : mode === 'mesh' ? '三角网格' : mode === 'cloud'
-            ? canViewScene ? '切换到「3DGS 场景」浏览实景' : '训练完成后可浏览 3DGS'
-            : '编辑后点「保存到服务器」归档新文件名，可随时回滚'}
-        </span>
 
         {mode === 'splat' && currentVersion && (
           <span className="scene-size-chip" title={currentVersion.filename}>
@@ -516,7 +528,7 @@ export default function ViewerPage() {
 
         <div className="toolbar-actions">
           {id && mode === 'stream' && job?.has_ply && <a className="btn-ghost scene-download" href={plyUrl(id)} download>下载 PLY</a>}
-          {id && mode !== 'splat' && <Link to={`/jobs/${id}`} className="btn-ghost">任务详情</Link>}
+          {id && mode !== 'splat' && <Link to={`/jobs/${id}`} className="btn-primary-sm">任务详情</Link>}
           {mode === 'splat' && (
             <>
               <button

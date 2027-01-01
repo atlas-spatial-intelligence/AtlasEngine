@@ -20,7 +20,6 @@ import {
 import AppShell from '../components/AppShell'
 import GpuMonitorPanel from '../components/GpuMonitorPanel'
 import TaskList from '../components/TaskList'
-import Icon from '../components/Icon'
 import ScenePreview from '../components/ScenePreview'
 import { formatBytes, isCorridorExample, viewerLinks, previewMode } from '../scanner'
 import ProgressBar from '../components/ProgressBar'
@@ -173,7 +172,6 @@ export function JobsPage() {
       <main className="workspace tasks-page">
         <div className="tasks-intro">
           <h1>任务列表</h1>
-          <Link className="btn-primary" to="/"><Icon name="plus" />新建场景</Link>
         </div>
         <TaskList />
       </main>

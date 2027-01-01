@@ -1,27 +1,59 @@
 import { useRef, type ReactNode } from 'react'
-import { Link, NavLink } from 'react-router-dom'
-import logo from '../assets/asi-logo.jpg'
+import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { formatBytes, maxUploadBytes, previewMode } from '../scanner'
 import Icon from './Icon'
 
-export default function AppShell({ children, bare = false }: { children: ReactNode; bare?: boolean }) {
-  const help = useRef<HTMLDialogElement>(null)
+export function BrandMark({ compact = false }: { compact?: boolean }) {
   return (
-    <div className={bare ? 'page page-bare' : 'page'}>
+    <span className={compact ? 'brand-cube brand-cube-sm' : 'brand-cube'} aria-hidden="true">
+      <svg width={compact ? 14 : 18} height={compact ? 14 : 18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M12 2 3 7v10l9 5 9-5V7l-9-5Z" />
+        <path d="M12 22V12" />
+        <path d="m21 7-9 5-9-5" />
+      </svg>
+    </span>
+  )
+}
+
+export default function AppShell({
+  children,
+  bare = false,
+  onUploadClick,
+}: {
+  children: ReactNode
+  bare?: boolean
+  onUploadClick?: () => void
+}) {
+  const help = useRef<HTMLDialogElement>(null)
+  const navigate = useNavigate()
+
+  if (bare) {
+    return <div className="page page-bare">{children}</div>
+  }
+
+  return (
+    <div className="page">
       <header className="topbar">
         <div className="topbar-inner">
-          <Link to="/" className="brand" aria-label="ASI Scanner 首页">
-            <span className="brand-mark"><img src={logo} alt="" /></span>
-            ASI Scanner
+          <Link to="/" className="brand" aria-label="AtlasEngine 首页">
+            <BrandMark />
+            AtlasEngine
           </Link>
           <nav className="nav" aria-label="主导航">
-            <NavLink to="/" end><Icon name="cube" />场景重建</NavLink>
-            <NavLink to="/jobs"><Icon name="list" />任务列表</NavLink>
+            <NavLink to="/" end>场景</NavLink>
+            <NavLink to="/jobs">任务</NavLink>
           </nav>
           <div className="topbar-tools">
             {previewMode && <span className="environment">预览环境</span>}
             <button type="button" className="help-trigger" onClick={() => help.current?.showModal()}>
-              <Icon name="book" />使用指南
+              <Icon name="book" size={16} /><span>使用指南</span>
+            </button>
+            <button
+              type="button"
+              className="btn-primary topbar-cta"
+              onClick={() => (onUploadClick ? onUploadClick() : navigate('/?upload=1'))}
+            >
+              新建场景
             </button>
           </div>
         </div>
@@ -29,9 +61,9 @@ export default function AppShell({ children, bare = false }: { children: ReactNo
       {children}
       <dialog className="scanner-dialog" ref={help} aria-labelledby="help-heading">
         <div className="section-heading">
-          <h2 id="help-heading"><Icon name="book" size={21} />使用指南</h2>
+          <h2 id="help-heading"><Icon name="book" size={20} />使用指南</h2>
           <button type="button" className="close-dialog" aria-label="关闭指南" onClick={() => help.current?.close()}>
-            <Icon name="close" size={20} />
+            <Icon name="close" size={18} />
           </button>
         </div>
         {previewMode && <p className="preview-note">这里可以浏览已有成果。预览服务器能接收文件，暂时无法解析和重建新场景。</p>}
@@ -48,8 +80,8 @@ export default function AppShell({ children, bare = false }: { children: ReactNo
           </li>
           <li>
             <strong>查看处理结果</strong>
-            <p>上传时请保持页面打开。提交后在「任务列表」查看进度，点击任务名称可查看详情、处理日志和已有成果。</p>
-            <p>解析后可选择「查看点云」。训练完成后，点「查看 3DGS」浏览实景。也可以在浏览器顶部切换点云、3DGS 和已生成的网格。</p>
+            <p>上传时请保持页面打开。提交后在「任务」查看进度，点击任务名称可查看详情、处理日志和已有成果。</p>
+            <p>解析后可查看点云；训练完成后，点击场景卡片可直接浏览 3DGS，并在顶部切换点云、3DGS 与实测网格。</p>
           </li>
         </ol>
       </dialog>

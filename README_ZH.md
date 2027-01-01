@@ -1,6 +1,6 @@
 # AtlasEngine (v0.1)
 
-**通用 LiDAR-Visual 三维重建引擎与 Web 工作台**
+**通用 LiDAR-Visual 三维重建引擎** · [engine.atlas3d.cn](https://engine.atlas3d.cn)
 
 [English](README.md) | 中文
 
@@ -11,9 +11,7 @@
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10+-blue.svg)](requirements-reconstruction.txt)
 [![Frontend: React 19 + Vite](https://img.shields.io/badge/Frontend-React%2019%20%2B%20Vite-61dafb.svg)](frontend/package.json)
 
-**AtlasEngine** 是 **阿忒拉斯空间智能（Atlas Spatial Intelligence, ASI）** 开源的空间智能三维引擎。
-
-> **`v0.1` 版本定位**：当前首个开源版本聚焦于**设备无关的高精度三维场景重建**（并非游戏或物理仿真引擎），面向多传感器 LiDAR-IMU-Camera 采集数据，提供从原始扫描包到 **1 cm 稠密彩色点云、高质量 3DGS（V5 / V4 / 3DGUT）、流式 LOD 与实测 Poisson 网格** 的端到端重建管线与 Web 工作台。
+> **AtlasEngine** 面向多传感器 LiDAR-IMU-Camera 采集数据，将原始扫描包转化为 **1 cm 稠密彩色点云、高质量 3DGS（`V5` / `V4` / `3DGUT`）、流式 LOD 与实测 Poisson 表面网格**。
 
 ---
 
@@ -50,15 +48,15 @@
 
 ## 支持的扫描设备与演进规划
 
-**`v0.1` 开箱即用的参考配置模板**（位于 [config/](config/)）：
+**`v0.1` 内置配置模板**（位于 [config/](config/)，欢迎社区提交其他硬件的标定模板 PR）：
 
-| 配置名（`--profile`） | 适用硬件 |
-|---|---|
-| `mid360_pinhole` | Livox Mid-360 + 通用针孔相机（ROS1） |
-| `mid360_640x512` | Livox Mid-360 + 640×512 工业相机（ROS1） |
-| `avia_cbd` | Livox Avia + 针孔相机（ROS1） |
-| `s20` | SHARE SLAM S20 双鱼眼 + 导航相机（[配置说明](config/fast_livo_s20/README.md)） |
-| 自定义 ROS1 设备 | 新增 `camera.yaml` + `lidar.yaml` 标定模板即可零代码接入 |
+| 配置名（`--profile`） | 适用硬件 | 验证状态 |
+|---|---|---|
+| `s20` | SHARE SLAM S20 双鱼眼 + 导航相机（[配置说明](config/fast_livo_s20/README.md)） | **全流程实测验证** |
+| `mid360_pinhole` | Livox Mid-360 + 通用针孔相机（ROS1） | 参考模板 |
+| `mid360_640x512` | Livox Mid-360 + 640×512 工业相机（ROS1） | 参考模板 |
+| `avia_cbd` | Livox Avia + 针孔相机（ROS1） | 参考模板 |
+| 自定义 ROS1 设备 | 新增 `camera.yaml` + `lidar.yaml` 标定模板即可零代码接入 | 可扩展 |
 
 **`v0.2` 演进方向（Roadmap）**：
 - 开放**标准 `export.zip`（COLMAP + 逐帧深度）直传入口**，让任意品牌手持/车载/机器人扫描仪无需依赖 FAST-LIVO2 即可一键接入重建与训练；

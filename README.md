@@ -1,6 +1,6 @@
 # AtlasEngine (v0.1)
 
-**General-Purpose LiDAR-Visual 3D Reconstruction Engine & Web Workbench**
+**General-Purpose LiDAR-Visual 3D Reconstruction Engine** · [engine.atlas3d.cn](https://engine.atlas3d.cn)
 
 English | [中文](README_ZH.md)
 
@@ -11,9 +11,7 @@ English | [中文](README_ZH.md)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10+-blue.svg)](requirements-reconstruction.txt)
 [![Frontend: React 19 + Vite](https://img.shields.io/badge/Frontend-React%2019%20%2B%20Vite-61dafb.svg)](frontend/package.json)
 
-**AtlasEngine** is the open-source spatial intelligence engine by **Atlas Spatial Intelligence (ASI)**.
-
-> **Scope of `v0.1`**: This initial public release focuses on **hardware-agnostic, high-precision 3D scene reconstruction** (not a game or physics simulation engine). Built for multi-sensor LiDAR-IMU-Camera captures, it turns raw scan bags into **1 cm dense colored point clouds, high-fidelity 3D Gaussian Splatting (`V5` / `V4` / `3DGUT`), streaming LODs, and measured Poisson surface meshes**.
+> **AtlasEngine** is built for multi-sensor LiDAR-IMU-Camera captures. It turns raw scan bags into **1 cm dense colored point clouds, high-fidelity 3D Gaussian Splatting (`V5` / `V4` / `3DGUT`), streaming LODs, and measured Poisson surface meshes**.
 
 ---
 
@@ -50,15 +48,15 @@ End-to-end outputs aligned in the same canonical metric world frame (measured po
 
 ## Supported Scanners & Roadmap
 
-**Bundled reference profiles in `v0.1`** (see [config/](config/)):
+**Bundled profiles in `v0.1`** (see [config/](config/) — community calibration PRs for additional rigs are welcome):
 
-| Profile (`--profile`) | Target Hardware |
-|---|---|
-| `mid360_pinhole` | Livox Mid-360 + generic pinhole camera (ROS1) |
-| `mid360_640x512` | Livox Mid-360 + 640×512 industrial camera (ROS1) |
-| `avia_cbd` | Livox Avia + pinhole camera (ROS1) |
-| `s20` | SHARE SLAM S20 dual-fisheye + navigation rig ([profile notes](config/fast_livo_s20/README.md)) |
-| Custom ROS1 Rig | Add a `camera.yaml` + `lidar.yaml` profile — zero code changes required |
+| Profile (`--profile`) | Target Hardware | Status |
+|---|---|---|
+| `s20` | SHARE SLAM S20 dual-fisheye + navigation rig ([profile notes](config/fast_livo_s20/README.md)) | **End-to-end verified** |
+| `mid360_pinhole` | Livox Mid-360 + generic pinhole camera (ROS1) | Reference profile |
+| `mid360_640x512` | Livox Mid-360 + 640×512 industrial camera (ROS1) | Reference profile |
+| `avia_cbd` | Livox Avia + pinhole camera (ROS1) | Reference profile |
+| Custom ROS1 Rig | Add a `camera.yaml` + `lidar.yaml` profile — zero code changes required | Extensible |
 
 **`v0.2` Roadmap**:
 - **Generic `export.zip` (COLMAP + per-frame depth) direct import**, enabling any handheld, mobile, or robotic LiDAR scanner to enter reconstruction and training without FAST-LIVO2;
